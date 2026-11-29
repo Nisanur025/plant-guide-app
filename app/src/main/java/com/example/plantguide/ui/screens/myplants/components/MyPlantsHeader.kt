@@ -23,8 +23,8 @@ import com.example.plantguide.data.FakePlants
 import com.example.plantguide.ui.theme.TextMuted
 
 @Composable
-fun MyPlantsHeader(){
-    //Üst Başlık
+fun MyPlantsHeader(onAddClick: () -> Unit) {
+    // Üst Başlık
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -45,7 +45,7 @@ fun MyPlantsHeader(){
             )
         }
         // Ekle Butonu
-        Button(onClick = { /* ekle sayfasına git */ }) {
+        Button(onClick = onAddClick) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_plus),
                 contentDescription = null,

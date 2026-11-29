@@ -10,12 +10,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -24,10 +27,10 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.plantguide.data.FakePlants
-import com.example.plantguide.ui.components.drawBranch
 import com.example.plantguide.ui.components.drawLoopFlowerWave
 import com.example.plantguide.ui.components.drawTulipLine
 import com.example.plantguide.ui.components.drawWatercolorBranch
+import com.example.plantguide.ui.screens.myplants.components.AddPlantSheet
 import com.example.plantguide.ui.screens.myplants.components.FilterChipRow
 import com.example.plantguide.ui.screens.myplants.components.MyPlantsHeader
 import com.example.plantguide.ui.screens.myplants.components.PlantCard
@@ -36,12 +39,13 @@ import com.example.plantguide.ui.theme.PlantGuideTheme
 
 @Composable
 fun MyPlantsScreen() {
-
+    var showAddSheet by remember { mutableStateOf(false) }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-    ) {
+    )
+    {
         // Arka plan çizimleri
         Canvas(
             modifier = Modifier
@@ -108,7 +112,7 @@ fun MyPlantsScreen() {
                 .fillMaxSize()
                 .statusBarsPadding()
         ) {
-            MyPlantsHeader()
+            MyPlantsHeader(onAddClick = { showAddSheet = true })
             SearchField()
             Spacer(Modifier.height(10.dp))
             FilterChipRow()
@@ -127,6 +131,9 @@ fun MyPlantsScreen() {
                 }
             }
         }
+    }
+    if (showAddSheet) {
+        AddPlantSheet(onDismiss = { showAddSheet = false })
     }
 }
 
