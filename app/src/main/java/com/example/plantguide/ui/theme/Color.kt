@@ -17,3 +17,7 @@ val UrgentText = Color(0xFFC0392B)
 val TextDark = Color(0xFF3B3A36)
 val TextMuted = Color(0xFF7A766E)
 val GoldLine = Color(0xFFD9B77A)
+val ScreenBackground = Color(0xFFE9EFE3)  // açık yeşilimsi zemin
+val BubbleUser       = Color(0xFFF7F3E8)  // kullanıcı / bot balonu (krem)
+val BubbleInfo       = Color(0xFFA9BBA0)  // öneri kartı (adaçayı yeşili)
+val GreenPrimary     = Color(0xFF3E6B4F)  // gönder butonu, ikonlar
