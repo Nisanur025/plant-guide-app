@@ -21,33 +21,43 @@ import androidx.compose.ui.unit.dp
 import com.example.plantguide.ui.theme.GreenPrimary
 import com.example.plantguide.ui.theme.TextDark
 import com.example.plantguide.R
+
 @Composable
 fun ChatInputBar(
-    text :String,
-    onTextChange : (String) -> Unit,
+    text: String,
+    onTextChange: (String) -> Unit,
     onSend: () -> Unit,
-    onCameraClick:()->Unit,
+    onCameraClick: () -> Unit,
     modifier: Modifier = Modifier
-)
-{
+) {
     Surface(
-        color = Color.White,
+        modifier = modifier.fillMaxWidth(),
+        color = Color.White.copy(alpha = 0.92f),
         shape = CircleShape,
-        shadowElevation = 4.dp,
-        modifier = Modifier.fillMaxWidth()
-    )
-    {
+        shadowElevation = 4.dp
+    ) {
         Row(
-            modifier = Modifier.padding(start = 8.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            modifier = Modifier.padding(
+                start = 8.dp,
+                end = 6.dp,
+                top = 6.dp,
+                bottom = 6.dp
+            ),
             verticalAlignment = Alignment.CenterVertically
-        )
-        {
+        ) {
+
             TextField(
                 value = text,
                 onValueChange = onTextChange,
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("Bir soru sor veya fotoğraf ekle...") },
+                placeholder = {
+                    Text(
+                        text = "Bir soru sor veya fotoğraf ekle...",
+                        maxLines = 1
+                    )
+                },
                 singleLine = true,
+                maxLines = 1,
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
@@ -57,9 +67,14 @@ fun ChatInputBar(
                     unfocusedTextColor = TextDark
                 )
             )
-            IconButton(onClick = onCameraClick) {
+
+            IconButton(
+                onClick = onCameraClick
+            ) {
                 Icon(
-                    painter = painterResource(id = R.drawable.ic_camera),
+                    painter = painterResource(
+                        id = R.drawable.ic_camera
+                    ),
                     contentDescription = "Fotoğraf ekle",
                     tint = GreenPrimary
                 )
@@ -74,7 +89,9 @@ fun ChatInputBar(
                 )
             ) {
                 Icon(
-                    painter = painterResource(id = R.drawable.ic_send),
+                    painter = painterResource(
+                        id = R.drawable.ic_send
+                    ),
                     contentDescription = "Gönder"
                 )
             }

@@ -1,12 +1,17 @@
 package com.example.plantguide.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,6 +22,7 @@ import com.example.plantguide.model.NavItem
 import com.example.plantguide.navigation.Screen
 import com.example.plantguide.ui.components.CustomBottomBar
 import com.example.plantguide.ui.screens.assistant.AssistantScreen
+import com.example.plantguide.ui.screens.assistant.components.BotanicalBackground
 import com.example.plantguide.ui.screens.home.HomeScreen
 import com.example.plantguide.ui.screens.myplants.MyPlantsScreen
 import com.example.plantguide.ui.theme.PlantGuideTheme
@@ -38,13 +44,9 @@ fun MainScreen() {
 
     val navController = rememberNavController()
 
-    // Şu an hangi sayfadayız
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-
-    // Rotaya karşılık gelen sekmenin sırası (hiçbiri değilse -1)
     val selectedIndex = items.indexOfFirst { it.route == currentRoute }
-
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -57,20 +59,47 @@ fun MainScreen() {
             )
         }
     ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = Screen.HomeScreen.route,
-            modifier = Modifier.padding(innerPadding)
-        ) {
-            composable(Screen.HomeScreen.route) { HomeScreen() }
-            composable(Screen.MyPlantsScreen.route) { MyPlantsScreen() }
-            composable(Screen.AssistantScreen.route) { AssistantScreen() }
-            composable(Screen.CalendarScreen.route) { CalendarScreen() }
-            composable(Screen.ProfileScreen.route) { ProfileScreen() }
+
+        val fabOverhang = 32.dp
+
+        val navHostPadding =
+            if (currentRoute == Screen.AssistantScreen.route) {
+                innerPadding
+            } else {
+                PaddingValues(
+                    top = innerPadding.calculateTopPadding(),
+                    bottom = (innerPadding.calculateBottomPadding() - fabOverhang)
+                        .coerceAtLeast(0.dp)
+                )
+            }
+        Box(modifier = Modifier.fillMaxSize()) {
+
+            // Arka plan: sadece asistan sayfasında, çubuğun arkası dahil tüm ekranı kaplar
+            if (currentRoute == Screen.AssistantScreen.route) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Color(0xFFE9EDDF))
+                )
+                BotanicalBackground(Modifier.fillMaxSize())
+            }
+
+            NavHost(
+                navController = navController,
+                startDestination = Screen.HomeScreen.route,
+                modifier = Modifier.padding(navHostPadding)
+            ) {
+                composable(Screen.HomeScreen.route) { HomeScreen() }
+                composable(Screen.MyPlantsScreen.route) { MyPlantsScreen() }
+                composable(Screen.AssistantScreen.route) {
+                    AssistantScreen(showBackground = false)
+                }
+                composable(Screen.CalendarScreen.route) { CalendarScreen() }
+                composable(Screen.ProfileScreen.route) { ProfileScreen() }
+            }
         }
     }
 }
-
 
 private fun navigateToTab(navController: NavController, route: String) {
     navController.navigate(route) {
