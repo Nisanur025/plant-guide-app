@@ -1,6 +1,5 @@
 package com.example.plantguide.ui.screens.calendar.components
 
-import CalendarMode
 import android.os.Build
 import androidx.annotation.RequiresApi
 import java.time.LocalDate

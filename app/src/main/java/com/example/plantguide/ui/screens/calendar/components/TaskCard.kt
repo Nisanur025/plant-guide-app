@@ -20,8 +20,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.DefaultShadowColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -45,12 +50,35 @@ fun TaskCard(
     today: LocalDate,
     modifier: Modifier = Modifier
 ) {
+    val isOverdue = !task.isDone && task.date.isBefore(today)
     val shape = RoundedCornerShape(18.dp)
+    val overdueColor = Color(0xFFD64545)
+
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(2.dp, shape)
+            .then(
+                if (isOverdue) Modifier
+                    .drawBehind {
+                        // Çok hafif dış glow
+                        val radius = 18.dp.toPx()
+                        for (i in 1..2) {
+                            val spread = i * 1.dp.toPx()
+                            drawRoundRect(
+                                color = overdueColor.copy(alpha = 0.05f),
+                                topLeft = Offset(-spread, -spread),
+                                size = Size(size.width + spread * 3, size.height + spread * 3),
+                                cornerRadius = CornerRadius(radius + spread)
+                            )
+                        }
+                    }
+                else Modifier.shadow(2.dp, shape)
+            )
             .background(CellBg, shape)
+            .then(
+                if (isOverdue) Modifier.border(1.dp, overdueColor.copy(alpha = 0.25f), shape)
+                else Modifier
+            )
             .padding(start = 2.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

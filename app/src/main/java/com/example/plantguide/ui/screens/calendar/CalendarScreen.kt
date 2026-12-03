@@ -1,37 +1,30 @@
 package com.example.plantguide.ui.screens.calendar
 
-import ViewModeToggle
+import com.example.plantguide.ui.screens.calendar.components.ViewModeToggle
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.plantguide.ui.screens.calendar.components.CalendarHeader
+import com.example.plantguide.ui.screens.calendar.components.CalendarMode
 import com.example.plantguide.ui.screens.calendar.components.CalendarTopBar
 import com.example.plantguide.ui.screens.calendar.components.GardenTask
 import com.example.plantguide.ui.screens.calendar.components.Legend
@@ -47,6 +40,7 @@ import com.example.plantguide.ui.screens.calendar.components.weekList
 import com.example.plantguide.ui.screens.calendar.components.weekStartOf
 import com.example.plantguide.ui.theme.CreamBg
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -69,7 +63,14 @@ fun CalendarScreen() {
 
     val onToggle: (Long) -> Unit = { id ->
         val i = tasks.indexOfFirst { it.id == id }
-        if (i >= 0) tasks[i] = tasks[i].copy(isDone = !tasks[i].isDone)
+        if (i >= 0) {
+            val t = tasks[i]
+            val nowDone = !t.isDone
+            tasks[i] = t.copy(
+                isDone = nowDone,
+                completedAt = if (nowDone) today.atTime(LocalTime.now().withSecond(0).withNano(0)) else null
+            )
+        }
     }
 
     fun move(step: Long) {
@@ -96,7 +97,7 @@ fun CalendarScreen() {
             // kayan alan
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(
+                contentPadding      = PaddingValues(
                     start = 20.dp, end = 20.dp, top = 6.dp, bottom = 96.dp
                 )
             ) {
