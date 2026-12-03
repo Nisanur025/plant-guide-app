@@ -29,6 +29,7 @@ import java.time.format.TextStyle
 @RequiresApi(Build.VERSION_CODES.O)
 fun LazyListScope.dayList(
     date: LocalDate,
+    today: LocalDate,
     dayTasks: List<GardenTask>,
     onToggle: (Long) -> Unit
 ) {
@@ -36,6 +37,7 @@ fun LazyListScope.dayList(
     items(dayTasks, key = { it.id }) { task ->
         TaskCard(
             task = task,
+            today = today,
             onToggle = { onToggle(task.id) },
             modifier = Modifier.padding(bottom = 10.dp)
         )

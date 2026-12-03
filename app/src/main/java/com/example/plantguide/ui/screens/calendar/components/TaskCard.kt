@@ -1,5 +1,7 @@
 package com.example.plantguide.ui.screens.calendar.components
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,13 +33,16 @@ import com.example.plantguide.ui.theme.BodyText
 import com.example.plantguide.ui.theme.CellBg
 import com.example.plantguide.ui.theme.DarkGreen
 import com.example.plantguide.ui.theme.EventType
+import java.time.LocalDate
 
 
 //Görev kartı
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun TaskCard(
     task: GardenTask,
     onToggle: () -> Unit,
+    today: LocalDate,
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(18.dp)
@@ -87,7 +92,7 @@ fun TaskCard(
                 textDecoration = if (task.isDone) TextDecoration.LineThrough else null
             )
             Text(
-                text = task.subtitle,
+                text = task.todaySubtitle(today),
                 fontSize = 12.5.sp,
                 color = SubText
             )

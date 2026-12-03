@@ -37,6 +37,7 @@ fun WeekDayRow(
     date: LocalDate,
     dayTasks: List<GardenTask>,
     isSelected: Boolean,
+    today: LocalDate,
     onDayClick: (LocalDate) -> Unit,
     onToggle: (Long) -> Unit
 ) {
@@ -87,7 +88,7 @@ fun WeekDayRow(
                 )
             } else {
                 dayTasks.forEach { task ->
-                    TaskCard(task = task, onToggle = { onToggle(task.id) })
+                    TaskCard(task = task,today = today, onToggle = { onToggle(task.id) })
                 }
             }
         }
@@ -99,6 +100,7 @@ fun LazyListScope.weekList(
     weekStart: LocalDate,
     tasks: List<GardenTask>,
     selected: LocalDate,
+    today: LocalDate,
     onDayClick: (LocalDate) -> Unit,
     onToggle: (Long) -> Unit
 ) {
@@ -108,6 +110,7 @@ fun LazyListScope.weekList(
             WeekDayRow(
                 date = date,
                 dayTasks = tasks.filter { it.date == date },
+                today = today,
                 isSelected = date == selected,
                 onDayClick = onDayClick,
                 onToggle = onToggle

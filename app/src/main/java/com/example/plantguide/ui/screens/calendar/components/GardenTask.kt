@@ -4,6 +4,10 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import com.example.plantguide.ui.theme.EventType
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
+import java.util.Locale
 
 
 data class GardenTask(
@@ -11,7 +15,10 @@ data class GardenTask(
     val date: LocalDate,
     val type: EventType,
     val title: String,
-    val subtitle: String,
+    val plant: String? = null,
+    val detail: String? = null,
+    val time: LocalTime? = null,
+    val completedAt: LocalTime? = null,
     val isDone: Boolean = false
 )
 
@@ -35,3 +42,37 @@ fun sampleTasks(): List<GardenTask> {
         GardenTask(14, d(28), EventType.BAKIM, "Gübreleme", "Organik gübre")
     )
 }
+
+@RequiresApi(Build.VERSION_CODES.O)
+fun List<GardenTask>.todayList(today: LocalDate) =
+    filter { it.date == today || (it.date.isBefore(today) && !it.isDone) }
+        .sortedWith(compareBy({ it.isDone }, { it.date }, { it.time }))
+
+@RequiresApi(Build.VERSION_CODES.O)
+fun List<GardenTask>.upcoming(today: LocalDate, limit: Int = 3) =
+    filter { it.date.isAfter(today) && !it.isDone }
+        .sortedBy { it.date }
+        .take(limit)
+
+@RequiresApi(Build.VERSION_CODES.O)
+fun GardenTask.todaySubtitle(today: LocalDate): String {
+    val late = ChronoUnit.DAYS.between(date, today)
+    return when {
+        isDone -> "Tamamlandı" + (completedAt?.let { " · $it" } ?: "")
+        late > 0 -> "$late gün gecikti" + (plant?.let { " · $it" } ?: "")
+        else -> (detail ?: "Son gün bugün") + (time?.let { " · $it" } ?: "")
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+fun GardenTask.upcomingSubtitle(today: LocalDate): String {
+    val days = ChronoUnit.DAYS.between(today, date)
+    return "$days gün sonra" + (detail?.let { " · $it" } ?: "")
+}
+
+// Sol taraftaki "20 / Cum"
+val GardenTask.dayNumber @RequiresApi(Build.VERSION_CODES.O)
+get() = date.dayOfMonth
+val GardenTask.dayShort @RequiresApi(Build.VERSION_CODES.O)
+get() =
+    date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.forLanguageTag("tr"))   // Cum, Çar

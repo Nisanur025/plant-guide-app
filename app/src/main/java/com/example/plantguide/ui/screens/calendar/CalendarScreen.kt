@@ -3,33 +3,46 @@ package com.example.plantguide.ui.screens.calendar
 import ViewModeToggle
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.plantguide.ui.screens.calendar.components.CalendarHeader
 import com.example.plantguide.ui.screens.calendar.components.CalendarTopBar
 import com.example.plantguide.ui.screens.calendar.components.GardenTask
 import com.example.plantguide.ui.screens.calendar.components.Legend
 import com.example.plantguide.ui.screens.calendar.components.MonthGrid
+import com.example.plantguide.ui.screens.calendar.components.UpcomingHeader
+import com.example.plantguide.ui.screens.calendar.components.UpcomingRow
 import com.example.plantguide.ui.screens.calendar.components.dayList
 import com.example.plantguide.ui.screens.calendar.components.headerTitle
 import com.example.plantguide.ui.screens.calendar.components.sampleTasks
+import com.example.plantguide.ui.screens.calendar.components.todayList
+import com.example.plantguide.ui.screens.calendar.components.upcoming
 import com.example.plantguide.ui.screens.calendar.components.weekList
 import com.example.plantguide.ui.screens.calendar.components.weekStartOf
 import com.example.plantguide.ui.theme.CreamBg
@@ -44,7 +57,9 @@ fun CalendarScreen() {
     var mode by remember { mutableStateOf(CalendarMode.AY) }
 
     // Görevler tek kaynak: noktalar bundan türetiliyor
+    val today = LocalDate.of(2026, 11, 18)
     val tasks = remember { mutableStateListOf<GardenTask>().apply { addAll(sampleTasks()) } }
+    val upcomingTasks = tasks.upcoming(today)
     val events = tasks
         .groupBy({ it.date }, { it.type })
         .mapValues { it.value.distinct() }
@@ -106,16 +121,37 @@ fun CalendarScreen() {
                             Legend()
                             Spacer(Modifier.height(20.dp))
                         }
-                        dayList(selected, tasks.filter { it.date == selected }, onToggle)
+                        val dayTasks = if (selected == today) tasks.todayList(today)
+                        else tasks.filter { it.date == selected }
+                        dayList(
+                            date = selected,
+                            dayTasks = dayTasks,
+                            today = today,
+                            onToggle = onToggle
+                        )
                     }
                     CalendarMode.HAFTA -> {
                         weekList(
                             weekStart = weekStartOf(selected),
                             tasks = tasks,
+                            today = today,
                             selected = selected,
                             onDayClick = { selected = it },
                             onToggle = onToggle
                         )
+                    }
+                }
+
+
+                if (upcomingTasks.isNotEmpty()) {
+                    item {
+                        Spacer(Modifier.height(20.dp))
+                        UpcomingHeader()   // "Yaklaşanlar" + "Önümüzdeki 10 gün"
+                        Spacer(Modifier.height(10.dp))
+                    }
+                    items(upcomingTasks, key = { it.id }) { task ->
+                        UpcomingRow(task, today)
+                        Spacer(Modifier.height(8.dp))
                     }
                 }
             }
