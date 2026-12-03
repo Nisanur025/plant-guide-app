@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+
+    <!-- Takvim gövdesi -->
+    <path
+        android:pathData="M14,14 L42,14 A6,6 0 0 1 48,20 L48,48 A6,6 0 0 1 42,54 L14,54 A6,6 0 0 1 8,48 L8,20 A6,6 0 0 1 14,14 Z"
+        android:strokeColor="#2D4A32"
+        android:strokeWidth="3" />
+
+    <!-- Başlık çizgisi -->
+    <path
+        android:pathData="M8,25 L48,25"
+        android:strokeColor="#2D4A32"
+        android:strokeWidth="3" />
+
+    <!-- Halkalar -->
+    <path
+        android:pathData="M19,9 L19,18 M37,9 L37,18"
+        android:strokeColor="#2D4A32"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+
+    <!-- Büyük yaprak -->
+    <path
+        android:pathData="M38,58 C36,46 44,36 58,34 C60,48 52,58 38,58 Z"
+        android:fillColor="#2D4A32"
+        android:strokeColor="#F6F1E3"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M40,56 L54,38"
+        android:strokeColor="#F6F1E3"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round" />
+
+    <!-- Küçük yaprak -->
+    <path
+        android:pathData="M36,56 C26,56 22,48 24,42 C32,40 38,46 36,56 Z"
+        android:fillColor="#2D4A32"
+        android:strokeColor="#F6F1E3"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M35,54 L27,44"
+        android:strokeColor="#F6F1E3"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round" />
+</vector>
