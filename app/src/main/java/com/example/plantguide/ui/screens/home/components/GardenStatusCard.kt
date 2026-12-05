@@ -1,6 +1,5 @@
 package com.example.plantguide.ui.screens.home.components
 
-import android.hardware.lights.Light
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -14,13 +13,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.plantguide.R
+import com.example.plantguide.ui.components.BotanicalDecoration
 import com.example.plantguide.ui.theme.Green
+import com.example.plantguide.ui.theme.PlantGuideTheme
 import com.example.plantguide.ui.theme.UrgentText
 
 @Composable
@@ -98,6 +101,24 @@ fun GardenStatusCard(modifier: Modifier = Modifier) {
                     StatItem(value = "12", label = "Toplam Bitki")
                     StatItem(value = "3", label = "Bakım Gerekiyor")
                 }
+                BotanicalDecoration(
+                    imageRes = R.drawable.leaf_10,
+                    modifier = Modifier
+                        .align(Alignment.Bottom)
+                        .offset(x = 65.dp, y=20.dp)
+                        .height(55.dp)
+                        .rotate(-20f),
+                    opacity = 0.95f
+                )
+                BotanicalDecoration(
+                    imageRes = R.drawable.leaf_8_seffaf,
+                    modifier = Modifier
+                        .align(Alignment.Bottom)
+                        .offset(x = (-320).dp, y=30.dp)
+                        .height(55.dp)
+                        .rotate(30f),
+                    opacity = 0.95f
+                )
             }
         }
     }
@@ -108,5 +129,12 @@ private fun StatItem(value: String, label: String) {
     Column {
         Text(value, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF3E2F23))
         Text(label, fontSize = 12.sp, color = Color(0xFF6B5E52))
+    }
+}
+@Preview(showBackground = true)
+@Composable
+fun HomeScreenPreview() {
+    PlantGuideTheme {
+        GardenStatusCard()
     }
 }
