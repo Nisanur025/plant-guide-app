@@ -1,5 +1,7 @@
 package com.example.plantguide.ui.screens
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,8 +28,10 @@ import com.example.plantguide.ui.screens.assistant.components.BotanicalBackgroun
 import com.example.plantguide.ui.screens.calendar.CalendarScreen
 import com.example.plantguide.ui.screens.home.HomeScreen
 import com.example.plantguide.ui.screens.myplants.MyPlantsScreen
+import com.example.plantguide.ui.screens.profile.ProfileScreen
 import com.example.plantguide.ui.theme.PlantGuideTheme
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun MainScreen() {
 
@@ -96,7 +100,9 @@ fun MainScreen() {
                     AssistantScreen(showBackground = false)
                 }
                 composable(Screen.CalendarScreen.route) { CalendarScreen() }
-                composable(Screen.ProfileScreen.route) { ProfileScreen() }
+                composable(Screen.ProfileScreen.route) { ProfileScreen(
+                    onAssistantClick = { navigateToTab(navController, Screen.AssistantScreen.route) }
+                ) }
             }
         }
     }
@@ -112,6 +118,7 @@ private fun navigateToTab(navController: NavController, route: String) {
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true)
 @Composable
 fun MainScreenPreview() {
