@@ -1,4 +1,4 @@
-package com.example.plantguide.ui.screens.profile.components
+package com.example.plantguide.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
@@ -26,53 +26,79 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.plantguide.ui.theme.LabelColor
-import com.example.plantguide.ui.theme.LoraFontFamily
 import com.example.plantguide.R
 import com.example.plantguide.ui.theme.CardGreen
 import com.example.plantguide.ui.theme.IconBgColor
 import com.example.plantguide.ui.theme.IconTint
+import com.example.plantguide.ui.theme.LabelColor
+import com.example.plantguide.ui.theme.LoraFontFamily
 
-data class ProfileMenuItem(
+data class SettingsMenuItem(
     @DrawableRes val icon: Int,
     val title: String,
     val subtitle: String,
+    val isDanger: Boolean = false,
     val onClick: () -> Unit
 )
+
 @Composable
-fun ProfileMenuRow(item: ProfileMenuItem, modifier: Modifier = Modifier){
+fun SettingsMenuRow(item: SettingsMenuItem, modifier: Modifier = Modifier) {
+    val dangerColor = Color(0xFFB3261E)
+    val iconTint = if (item.isDanger) dangerColor else IconTint
+    val titleColor = if (item.isDanger) dangerColor else Color.Unspecified
+
     Card(
         onClick = item.onClick,
-        modifier = modifier.fillMaxWidth().padding(top=8.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = CardGreen),
         border = BorderStroke(1.dp, Color.Black.copy(alpha = 0.05f))
-    )
-    {
+    ) {
         Row(
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
-        ){
+        ) {
             Box(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
                     .background(IconBgColor),
                 contentAlignment = Alignment.Center
-            ){
-                Icon(painterResource(
-                    item.icon),
-                    null,
-                    tint = IconTint,
+            ) {
+                Icon(
+                    painter = painterResource(item.icon),
+                    contentDescription = null,
+                    tint = iconTint,
                     modifier = Modifier.size(24.dp)
                 )
             }
+
             Spacer(Modifier.width(14.dp))
+
             Column(Modifier.weight(1f)) {
-                Text(item.title, fontFamily = LoraFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text(item.subtitle, fontSize = 12.sp, color = LabelColor)
+                Text(
+                    text = item.title,
+                    fontFamily = LoraFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = titleColor
+                )
+                Text(
+                    text = item.subtitle,
+                    fontSize = 12.sp,
+                    color = LabelColor
+                )
             }
-            Icon(painterResource(R.drawable.ic_chevron_right), null, tint = LabelColor)
+
+            if (!item.isDanger) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    tint = LabelColor
+                )
+            }
         }
     }
 }

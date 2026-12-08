@@ -65,6 +65,7 @@ import java.io.File
 @Composable
 fun ProfileCard(
     name: String,
+    email: String,
     subtitle: String,
     avatarUri: Uri?,
     onEditClick: () -> Unit
@@ -95,6 +96,14 @@ fun ProfileCard(
                     modifier = Modifier.size(24.dp)
                 )
             }
+
+            Spacer(Modifier.height(2.dp))
+
+            Text(
+                text = email,
+                fontSize = 13.sp,
+                color = Color(0xFF6B6B5E)
+            )
 
             Spacer(Modifier.height(2.dp))
 

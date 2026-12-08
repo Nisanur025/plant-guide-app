@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,8 +31,6 @@ import com.example.plantguide.ui.components.BotanicalDecoration
 import com.example.plantguide.ui.screens.profile.components.EditProfileSheet
 import com.example.plantguide.ui.screens.profile.components.PlantAssistantCard
 import com.example.plantguide.ui.screens.profile.components.ProfileCard
-import com.example.plantguide.ui.screens.profile.components.ProfileMenuItem
-import com.example.plantguide.ui.screens.profile.components.ProfileMenuRow
 import com.example.plantguide.ui.screens.profile.components.ProfileTopBar
 import com.example.plantguide.ui.screens.profile.components.StatItem
 import com.example.plantguide.ui.screens.profile.components.StatsCard
@@ -42,10 +39,11 @@ import com.example.plantguide.ui.theme.PlantGuideTheme
 
 @Composable
 fun ProfileScreen(
-    onAssistantClick: () -> Unit = {}
+    onAssistantClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {}
 ) {
     var name by rememberSaveable { mutableStateOf("Nisanur Türkmen") }
-    var email by rememberSaveable { mutableStateOf("nisanur@mail.com") }
+    var email by rememberSaveable { mutableStateOf("nisanur@gmail.com") }
     var avatarUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     var showEdit by rememberSaveable { mutableStateOf(false) }
     Surface(
@@ -93,7 +91,7 @@ fun ProfileScreen(
                             .rotate(45f),
                         opacity = 0.45f
                     )
-                    ProfileTopBar()
+                    ProfileTopBar(onSettingsClick)
                 }
 
 
@@ -110,8 +108,9 @@ fun ProfileScreen(
                     item {
                         ProfileCard(
                             name = name,
+                            email = email,
                             subtitle = "Bitkilerle dolu bir yaşam",
-                            avatarUri = avatarUri as android.net.Uri?,
+                            avatarUri = avatarUri,
                             onEditClick = { showEdit = true }
                         )
                     }
@@ -138,36 +137,19 @@ fun ProfileScreen(
                             contentScale = ContentScale.Fit
                         )
                     }
-                    val menuItems = listOf(
-                        ProfileMenuItem(R.drawable.ic_place, "Bahçe Konumu & İklim", "Bölgene uygun bakım önerileri al") { },
-                        ProfileMenuItem(R.drawable.ic_notification, "Bildirim Ayarları", "Sulama ve bakım hatırlatma saatlerin") { },
-                        ProfileMenuItem(R.drawable.ic_language, "Dil", "Uygulama dilini değiştir") { },
-                        ProfileMenuItem(R.drawable.ic_help, "Destek", "Sık sorulanlar ve yardım merkezi") { },
-                        ProfileMenuItem(R.drawable.ic_feedback, "Geri Bildirim", "Fikirlerini ve önerilerini bize ilet") { }
-                    )
-
-                    items(menuItems) { item ->
-                        ProfileMenuRow(item)
-                    }
-
-
-
-
                 }
-
-
             }
 
             if (showEdit) {
                 EditProfileSheet(
                     name = name,
                     email = email,
-                    avatarUri = avatarUri as android.net.Uri?,
+                    avatarUri = avatarUri ,
                     onDismiss = { showEdit = false },
                     onSave = { newName, newEmail, newUri ->
                         name = newName
                         email = newEmail
-                        avatarUri = newUri as Uri?
+                        avatarUri = newUri
                     }
                 )
             }

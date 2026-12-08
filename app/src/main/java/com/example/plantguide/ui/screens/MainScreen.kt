@@ -30,6 +30,7 @@ import com.example.plantguide.ui.screens.home.HomeScreen
 import com.example.plantguide.ui.screens.myplants.MyPlantsScreen
 import com.example.plantguide.ui.screens.profile.ProfileScreen
 import com.example.plantguide.ui.theme.PlantGuideTheme
+import com.example.plantguide.ui.screens.settings.SettingsScreen
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -100,9 +101,15 @@ fun MainScreen() {
                     AssistantScreen(showBackground = false)
                 }
                 composable(Screen.CalendarScreen.route) { CalendarScreen() }
-                composable(Screen.ProfileScreen.route) { ProfileScreen(
-                    onAssistantClick = { navigateToTab(navController, Screen.AssistantScreen.route) }
-                ) }
+                composable(Screen.ProfileScreen.route) {
+                    ProfileScreen(
+                        onAssistantClick = { navigateToTab(navController, Screen.AssistantScreen.route) },
+                        onSettingsClick = { navController.navigate(Screen.SettingsScreen.route) }
+                    )
+                }
+                composable(Screen.SettingsScreen.route) {
+                    SettingsScreen(onBack = { navController.popBackStack() })
+                }
             }
         }
     }

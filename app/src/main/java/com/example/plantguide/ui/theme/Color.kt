@@ -27,7 +27,7 @@ val CellBg = Color(0xFFF0E9E7)
 val LightGreen = Color(0xFFD5E0C3)
 val MutedText = Color(0xFF8A917D)
 val BodyText = Color(0xFF1F2A20)
-val CardGreen = Color(0x0B6F8F6A)
+val CardGreen = Color(0x146F8F6A)
 val CardColor = Color(0xFFFBF1E6)
 
 val NumberColor = Color(0xFF2A2723)
@@ -37,6 +37,8 @@ val AssistantCardColor = Color(0xFFE4E8D0)
 val ArrowButtonColor = Color(0xFF6F8F6A)
 val IconBgColor = Color(0xFFDDE6CC)
 val IconTint = Color(0xFF4F7A4A)
+val dangerColor = Color(0xFFB3261E)
+
 
 enum class EventType(val color: Color, val label: String, val shortLabel: String) {
     EKIM(Color(0xFF5E8F4E), "Ekim Zamanı", "Ekim"),

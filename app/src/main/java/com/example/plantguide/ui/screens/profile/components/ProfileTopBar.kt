@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -22,12 +20,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.plantguide.R
-import com.example.plantguide.ui.components.BotanicalDecoration
 import com.example.plantguide.ui.screens.home.components.HandDrawUnderline
 import com.example.plantguide.ui.theme.DarkGreen
 
 @Composable
-fun ProfileTopBar() {
+fun ProfileTopBar(
+    onSettingsClick : () -> Unit = {}
+) {
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -54,7 +53,7 @@ fun ProfileTopBar() {
         // Ayarlar ikonu
         Box {
             Surface(
-                onClick = { /* Ayarlar */ },
+                onClick = onSettingsClick,
                 shape = CircleShape,
                 color = Color.White,
                 shadowElevation = 4.dp,
