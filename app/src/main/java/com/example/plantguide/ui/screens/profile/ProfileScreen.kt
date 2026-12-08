@@ -15,6 +15,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -22,8 +26,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import android.net.Uri
 import com.example.plantguide.R
 import com.example.plantguide.ui.components.BotanicalDecoration
+import com.example.plantguide.ui.screens.profile.components.EditProfileSheet
 import com.example.plantguide.ui.screens.profile.components.PlantAssistantCard
 import com.example.plantguide.ui.screens.profile.components.ProfileCard
 import com.example.plantguide.ui.screens.profile.components.ProfileMenuItem
@@ -38,6 +44,10 @@ import com.example.plantguide.ui.theme.PlantGuideTheme
 fun ProfileScreen(
     onAssistantClick: () -> Unit = {}
 ) {
+    var name by rememberSaveable { mutableStateOf("Nisanur Türkmen") }
+    var email by rememberSaveable { mutableStateOf("nisanur@mail.com") }
+    var avatarUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var showEdit by rememberSaveable { mutableStateOf(false) }
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = CreamBg
@@ -97,7 +107,14 @@ fun ProfileScreen(
                         bottom = 96.dp
                     )
                 ) {
-                    item{ProfileCard()}
+                    item {
+                        ProfileCard(
+                            name = name,
+                            subtitle = "Bitkilerle dolu bir yaşam",
+                            avatarUri = avatarUri as android.net.Uri?,
+                            onEditClick = { showEdit = true }
+                        )
+                    }
 
                     val stats = listOf(
                         StatItem(R.drawable.ic_plant, 24, "Toplam Bitki"),
@@ -141,6 +158,19 @@ fun ProfileScreen(
 
             }
 
+            if (showEdit) {
+                EditProfileSheet(
+                    name = name,
+                    email = email,
+                    avatarUri = avatarUri as android.net.Uri?,
+                    onDismiss = { showEdit = false },
+                    onSave = { newName, newEmail, newUri ->
+                        name = newName
+                        email = newEmail
+                        avatarUri = newUri as Uri?
+                    }
+                )
+            }
         }
     }
 }
