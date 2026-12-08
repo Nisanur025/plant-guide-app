@@ -1,4 +1,4 @@
-package com.example.plantguide.ui.components
+package com.example.plantguide.ui.screens.settings.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke

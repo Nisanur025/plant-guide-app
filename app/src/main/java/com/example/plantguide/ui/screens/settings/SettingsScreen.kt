@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.plantguide.R
 import com.example.plantguide.ui.components.BotanicalDecoration
-import com.example.plantguide.ui.components.SettingsMenuItem
+import com.example.plantguide.ui.screens.settings.components.SettingsMenuItem
 import com.example.plantguide.ui.screens.settings.components.SettingsGroup
 import com.example.plantguide.ui.theme.DarkGreen
 import com.example.plantguide.ui.theme.LabelColor

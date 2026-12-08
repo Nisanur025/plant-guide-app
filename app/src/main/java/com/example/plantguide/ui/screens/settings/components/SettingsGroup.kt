@@ -8,8 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.plantguide.ui.components.SettingsMenuItem
-import com.example.plantguide.ui.components.SettingsMenuRow
 import com.example.plantguide.ui.theme.LabelColor
 
 @Composable

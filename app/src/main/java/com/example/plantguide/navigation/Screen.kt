@@ -7,4 +7,5 @@ sealed class Screen(val route:String) {
     object CalendarScreen : Screen("calendar_screen")
     object ProfileScreen : Screen("profile_screen")
     object SettingsScreen : Screen("settings")
+    object NotificationScreen : Screen("notification")
 }

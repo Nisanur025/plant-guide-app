@@ -39,18 +39,28 @@ import com.example.plantguide.ui.screens.home.components.HomeCharacterSection
 import com.example.plantguide.ui.screens.home.components.HomeHeader
 import com.example.plantguide.ui.screens.home.components.QuickAccessCard
 import com.example.plantguide.ui.screens.home.components.TodaySection
+import com.example.plantguide.ui.screens.notification.components.NotificationRepository
+import com.example.plantguide.ui.screens.notification.components.NotificationViewModel
 import com.example.plantguide.ui.theme.PlantGuideTheme
-@Composable
-fun HomeScreen(modifier: Modifier = Modifier) {
-    val scrollState = rememberScrollState()
 
+@Composable
+fun HomeScreen(
+    modifier: Modifier = Modifier,
+    onNotificationClick: () -> Unit = {}
+) {
+    val scrollState = rememberScrollState()
+    val hasUnread by NotificationRepository.hasUnread
+        .collectAsStateWithLifecycle(initialValue = false)
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
     ) {
-        HomeHeader()
+        HomeHeader(
+            hasUnread = hasUnread,
+            onNotificationClick = onNotificationClick
+        )
 
         // Katman kapsayıcı: dekorasyonlar altta, kaydırılan içerik üstte
         Box(

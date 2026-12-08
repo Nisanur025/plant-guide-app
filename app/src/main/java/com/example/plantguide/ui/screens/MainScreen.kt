@@ -28,6 +28,7 @@ import com.example.plantguide.ui.screens.assistant.components.BotanicalBackgroun
 import com.example.plantguide.ui.screens.calendar.CalendarScreen
 import com.example.plantguide.ui.screens.home.HomeScreen
 import com.example.plantguide.ui.screens.myplants.MyPlantsScreen
+import com.example.plantguide.ui.screens.notification.NotificationScreen
 import com.example.plantguide.ui.screens.profile.ProfileScreen
 import com.example.plantguide.ui.theme.PlantGuideTheme
 import com.example.plantguide.ui.screens.settings.SettingsScreen
@@ -95,7 +96,11 @@ fun MainScreen() {
                 startDestination = Screen.HomeScreen.route,
                 modifier = Modifier.padding(navHostPadding)
             ) {
-                composable(Screen.HomeScreen.route) { HomeScreen() }
+                composable(Screen.HomeScreen.route) {
+                    HomeScreen(
+                        onNotificationClick = { navController.navigate(Screen.NotificationScreen.route) }
+                    )
+                }
                 composable(Screen.MyPlantsScreen.route) { MyPlantsScreen() }
                 composable(Screen.AssistantScreen.route) {
                     AssistantScreen(showBackground = false)
@@ -110,6 +115,10 @@ fun MainScreen() {
                 composable(Screen.SettingsScreen.route) {
                     SettingsScreen(onBack = { navController.popBackStack() })
                 }
+                composable(Screen.NotificationScreen.route){
+                    NotificationScreen(onBack = {navController.popBackStack()})
+                }
+
             }
         }
     }

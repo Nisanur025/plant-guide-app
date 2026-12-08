@@ -33,7 +33,10 @@ import com.example.plantguide.ui.theme.TextMuted
 
 
 @Composable
-fun HomeHeader(){
+fun HomeHeader(
+    hasUnread: Boolean = false,
+    onNotificationClick: () -> Unit = {}
+){
     Row(
         modifier =Modifier
             .fillMaxWidth()
@@ -68,7 +71,7 @@ fun HomeHeader(){
         // bildirim ikonu
         Box {
             Surface(
-                onClick = { /* bildirimler */ },
+                onClick = onNotificationClick,
                 shape = CircleShape,
                 color = Color.White,
                 shadowElevation = 4.dp,
@@ -83,15 +86,18 @@ fun HomeHeader(){
                     )
                 }
             }
+
             // Kırmızı nokta
-            Box(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 9.dp, end = 10.dp)
-                    .size(10.dp)
-                    .border(2.dp, CellBg, CircleShape)
-                    .background(Color(0xFFD8442F), CircleShape)
-            )
+            if (hasUnread) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 9.dp, end = 10.dp)
+                        .size(10.dp)
+                        .border(2.dp, CellBg, CircleShape)
+                        .background(Color(0xFFD8442F), CircleShape)
+                )
+            }
         }
     }
 }

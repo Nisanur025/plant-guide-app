@@ -44,8 +44,9 @@ dependencies {
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.compose.runtime.saveable)
     implementation(libs.androidx.compose.ui.unit)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.material3)
-    implementation(libs.material3)
+    implementation(libs.androidx.room3.common)
     val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)
     androidTestImplementation(composeBom)
@@ -67,7 +68,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     // Google Fonts
     implementation("androidx.compose.ui:ui-text-google-fonts:1.12.1")
-
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation("io.coil-kt.coil3:coil-compose:3.0.4")
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
 }
