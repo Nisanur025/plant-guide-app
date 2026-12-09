@@ -46,10 +46,10 @@ fun MessageBubble(message: ChatMessage, modifier: Modifier = Modifier) {
             Image(
                 painter = painterResource(id = R.drawable.girl),
                 contentDescription = "Asistan karakteri",
-                modifier = Modifier.height(130.dp),
+                modifier = Modifier.height(100.dp),
                 contentScale = ContentScale.Fit
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
         }
 
         Surface(

@@ -37,8 +37,7 @@ val AssistantCardColor = Color(0xFFE4E8D0)
 val ArrowButtonColor = Color(0xFF6F8F6A)
 val IconBgColor = Color(0xFFDDE6CC)
 val IconTint = Color(0xFF4F7A4A)
-val dangerColor = Color(0xFFB3261E)
-
+val HeaderGreen = Color(0xFF4A6B4F)
 
 enum class EventType(val color: Color, val label: String, val shortLabel: String) {
     EKIM(Color(0xFF5E8F4E), "Ekim Zamanı", "Ekim"),

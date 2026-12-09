@@ -24,7 +24,6 @@ import com.example.plantguide.model.NavItem
 import com.example.plantguide.navigation.Screen
 import com.example.plantguide.ui.components.CustomBottomBar
 import com.example.plantguide.ui.screens.assistant.AssistantScreen
-import com.example.plantguide.ui.screens.assistant.components.BotanicalBackground
 import com.example.plantguide.ui.screens.calendar.CalendarScreen
 import com.example.plantguide.ui.screens.home.HomeScreen
 import com.example.plantguide.ui.screens.myplants.MyPlantsScreen
@@ -68,10 +67,11 @@ fun MainScreen() {
     ) { innerPadding ->
 
         val fabOverhang = 32.dp
+        val isAssistant = currentRoute == Screen.AssistantScreen.route
 
         val navHostPadding =
-            if (currentRoute == Screen.AssistantScreen.route) {
-                innerPadding
+            if (isAssistant) {
+                PaddingValues(0.dp) // Asistan ekranı tüm alanı kaplasın
             } else {
                 PaddingValues(
                     top = innerPadding.calculateTopPadding(),
@@ -79,23 +79,14 @@ fun MainScreen() {
                         .coerceAtLeast(0.dp)
                 )
             }
+
         Box(modifier = Modifier.fillMaxSize()) {
-
-            // Arka plan: sadece asistan sayfasında, çubuğun arkası dahil tüm ekranı kaplar
-            if (currentRoute == Screen.AssistantScreen.route) {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(Color(0xFFE9EDDF))
-                )
-                BotanicalBackground(Modifier.fillMaxSize())
-            }
-
             NavHost(
                 navController = navController,
                 startDestination = Screen.HomeScreen.route,
                 modifier = Modifier.padding(navHostPadding)
             ) {
+
                 composable(Screen.HomeScreen.route) {
                     HomeScreen(
                         onNotificationClick = { navController.navigate(Screen.NotificationScreen.route) }
@@ -103,7 +94,13 @@ fun MainScreen() {
                 }
                 composable(Screen.MyPlantsScreen.route) { MyPlantsScreen() }
                 composable(Screen.AssistantScreen.route) {
-                    AssistantScreen(showBackground = false)
+                    AssistantScreen(contentPadding = innerPadding,
+                        onBack = {
+                            if (!navController.popBackStack()) {
+                                navigateToTab(navController, Screen.HomeScreen.route)
+                            }
+                        }
+                    )
                 }
                 composable(Screen.CalendarScreen.route) { CalendarScreen() }
                 composable(Screen.ProfileScreen.route) {
