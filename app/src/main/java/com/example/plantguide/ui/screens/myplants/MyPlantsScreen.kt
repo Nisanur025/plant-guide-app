@@ -69,7 +69,12 @@ fun MyPlantsScreen() {
                     .statusBarsPadding()
             ) {
                 MyPlantsHeader(onAddClick = { showAddSheet = true })
-                SearchField()
+                var query by remember { mutableStateOf("") }
+                // filtrelenmiş liste
+                val filteredPlants = FakePlants.filter {
+                    it.name.contains(query.trim(), ignoreCase = true)
+                }
+                SearchField(query = query, onQueryChange = { query = it} )
                 Spacer(Modifier.height(10.dp))
                 FilterChipRow()
 
@@ -82,7 +87,7 @@ fun MyPlantsScreen() {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(FakePlants, key = { it.id }) { plant ->
+                    items(filteredPlants, key = { it.id }) { plant ->
                         PlantCard(plant = plant, onWaterClick = { })
                     }
                 }
