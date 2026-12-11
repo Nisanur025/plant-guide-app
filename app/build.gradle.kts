@@ -71,4 +71,16 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation("io.coil-kt.coil3:coil-compose:3.0.4")
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
+
+    // Kamera
+    val cameraxVersion = "1.7.0"
+    val lifecycleVersion = "2.11.1"
+    implementation("androidx.camera:camera-core:${cameraxVersion}")
+    implementation("androidx.camera:camera-camera2:${cameraxVersion}")
+    implementation("androidx.camera:camera-lifecycle:${cameraxVersion}")
+    implementation("androidx.camera:camera-compose:${cameraxVersion}")
+    implementation(
+        "androidx.lifecycle:lifecycle-runtime-compose:${lifecycleVersion}"
+    )
+    implementation("androidx.camera:camera-view:${cameraxVersion}")
 }

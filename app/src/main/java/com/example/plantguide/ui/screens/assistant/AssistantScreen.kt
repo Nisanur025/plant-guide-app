@@ -1,6 +1,8 @@
 package com.example.plantguide.ui.screens.assistant
 
 
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,15 +25,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.core.app.ActivityCompat
 import com.example.plantguide.R
 import com.example.plantguide.ui.components.BotanicalDecoration
 import com.example.plantguide.ui.screens.assistant.components.AssistantHeader
+import com.example.plantguide.ui.screens.assistant.components.CameraScreen
 import com.example.plantguide.ui.screens.assistant.components.ChatInputBar
 import com.example.plantguide.ui.screens.assistant.components.MessageBubble
 import com.example.plantguide.ui.theme.ScreenBackground
@@ -39,7 +50,8 @@ import com.example.plantguide.ui.theme.ScreenBackground
 @Composable
 fun AssistantScreen(
     contentPadding: PaddingValues = PaddingValues(0.dp),
-    onBack: () -> Unit = {}
+    onBack: () -> Unit = {},
+    resetSignal: Int = 0
 ) {
     var inputText by remember { mutableStateOf("") }
 
@@ -53,6 +65,42 @@ fun AssistantScreen(
         if (messages.isNotEmpty()) {
             listState.animateScrollToItem(messages.lastIndex)
         }
+    }
+    // Kamera
+    var showCamera by remember { mutableStateOf(false) }
+    LaunchedEffect(resetSignal) { showCamera = false }
+    var pendingImagePath by rememberSaveable { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+
+    if (showCamera) {
+        BackHandler { showCamera = false }
+        Box(Modifier.fillMaxSize().padding(contentPadding)) {
+            CameraScreen(
+                onPhotoTaken = { file ->
+                    pendingImagePath = file.absolutePath
+                    showCamera = false
+                },
+                onPermissionDenied = {
+                    showCamera = false
+                    val activity = context as? Activity
+                    val canAskAgain = activity != null &&
+                            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
+
+                    if (canAskAgain) {
+                        Toast.makeText(context, "Fotoğraf çekmek için kamera izni gerekli", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(context, "Kamera iznini ayarlardan açabilirsin", Toast.LENGTH_LONG).show()
+                        context.startActivity(
+                            Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.fromParts("package", context.packageName, null)
+                            )
+                        )
+                    }
+                }
+            )
+        }
+        return
     }
     Box(modifier = Modifier.fillMaxSize()
         .background(ScreenBackground)) {
@@ -156,19 +204,23 @@ fun AssistantScreen(
             ChatInputBar(
                 text = inputText,
                 onTextChange = { inputText = it },
+                pendingImagePath = pendingImagePath,
+                onRemoveImage = { pendingImagePath = null },
                 onSend = {
-                    if (inputText.isNotBlank()) {
+                    if (inputText.isNotBlank() || pendingImagePath != null) {
                         messages.add(
                             ChatMessage(
                                 id = System.currentTimeMillis(),
                                 sender = Sender.User,
-                                text = inputText.trim()
+                                text = inputText.trim(),
+                                imagePath = pendingImagePath
                             )
                         )
                         inputText = ""
+                        pendingImagePath = null
                     }
                 },
-                onCameraClick = { },
+                onCameraClick = { showCamera = true },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp)

@@ -7,7 +7,8 @@ data class ChatMessage(
     val text:String = "",
     val title : String? = null, // öneri kartlı başlığı
     val bullets: List<String> = emptyList(), // öneri maddeleri
-    val showAvatar: Boolean = false
+    val showAvatar: Boolean = false,
+    val imagePath: String? = null // Gönderilen fotoğraf
 )
 // Örnek veri
 val sampleMessages = listOf(
