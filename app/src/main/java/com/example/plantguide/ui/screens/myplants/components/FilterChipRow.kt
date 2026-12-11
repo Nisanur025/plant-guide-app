@@ -21,21 +21,17 @@ import com.example.plantguide.ui.theme.LeafGreen
 import com.example.plantguide.ui.theme.SoftGreen
 
 @Composable
-fun FilterChipRow() {
-    val filters =
-        listOf("Tümü", "Sulama Bekleyenler", "Budama Bekleyenler", "İç Mekan", "Dış Mekan")
-    var selectedFilter by remember { mutableStateOf("Tümü") }
-
+fun FilterChipRow(selectedFilter: PlantFilter, onFilterChange: (PlantFilter) -> Unit) {
     LazyRow(
-        modifier = Modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(horizontal = 16.dp)
     ) {
-        items(filters) { filter ->
+        items(PlantFilter.entries) { filter ->
+            val selected = filter == selectedFilter
             FilterChip(
-                selected = filter == selectedFilter,
-                onClick = { selectedFilter = filter },
-                label = { Text(filter) },
+                selected = selected,
+                onClick = { onFilterChange(filter) },
+                label = { Text(filter.label) },
                 shape = RoundedCornerShape(20.dp),
                 colors = FilterChipDefaults.filterChipColors(
                     containerColor = SoftGreen,
@@ -45,7 +41,7 @@ fun FilterChipRow() {
                 ),
                 border = FilterChipDefaults.filterChipBorder(
                     enabled = true,
-                    selected = filter == selectedFilter,
+                    selected = selected,
                     borderColor = Color.Transparent,
                     selectedBorderColor = Color.Transparent
                 )

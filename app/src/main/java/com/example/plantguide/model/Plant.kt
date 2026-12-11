@@ -4,12 +4,14 @@ data class Plant(
     val id: String,
     val name: String,
     val location: String,
-    val status: PlantStatus,
     val waterLevel: Float,
-    val imageRes: Int
+    val imageRes: Int,
+    val isIndoor: Boolean = true,
+    val needs: Set<PlantNeed> = emptySet()
 )
-enum class PlantStatus(val label: String) {
-    HEALTHY("Sağlıklı"),
-    NEEDS_WATER("Bugün Sula"),
-    NEEDS_FERTILIZER("Gübreleme Yakın")
+
+enum class PlantNeed(val label: String) {
+    WATER("Bugün Sula"),
+    PRUNING("Budama Yakın"),
+    FERTILIZER("Gübreleme Yakın")
 }

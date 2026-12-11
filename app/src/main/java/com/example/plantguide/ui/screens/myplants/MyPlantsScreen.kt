@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +31,7 @@ import com.example.plantguide.ui.screens.myplants.components.AddPlantSheet
 import com.example.plantguide.ui.screens.myplants.components.FilterChipRow
 import com.example.plantguide.ui.screens.myplants.components.MyPlantsHeader
 import com.example.plantguide.ui.screens.myplants.components.PlantCard
+import com.example.plantguide.ui.screens.myplants.components.PlantFilter
 import com.example.plantguide.ui.screens.myplants.components.SearchField
 import com.example.plantguide.ui.theme.CreamBg
 import com.example.plantguide.ui.theme.PlantGuideTheme
@@ -69,14 +71,15 @@ fun MyPlantsScreen() {
                     .statusBarsPadding()
             ) {
                 MyPlantsHeader(onAddClick = { showAddSheet = true })
-                var query by remember { mutableStateOf("") }
-                // filtrelenmiş liste
-                val filteredPlants = FakePlants.filter {
-                    it.name.contains(query.trim(), ignoreCase = true)
+                var query by rememberSaveable { mutableStateOf("") }
+                var selectedFilter by rememberSaveable { mutableStateOf(PlantFilter.ALL) }
+
+                val filteredPlants = FakePlants.filter { plant ->
+                    plant.name.contains(query.trim(), ignoreCase = true) && selectedFilter.matches(plant)
                 }
                 SearchField(query = query, onQueryChange = { query = it} )
                 Spacer(Modifier.height(10.dp))
-                FilterChipRow()
+                FilterChipRow(selectedFilter = selectedFilter, onFilterChange = { selectedFilter = it })
 
                 Spacer(Modifier.height(10.dp))
 

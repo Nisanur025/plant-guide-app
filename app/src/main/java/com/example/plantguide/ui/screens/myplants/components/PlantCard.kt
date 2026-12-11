@@ -31,21 +31,22 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.plantguide.model.Plant
-import com.example.plantguide.model.PlantStatus
+import com.example.plantguide.model.PlantNeed
 import com.example.plantguide.ui.theme.DarkGreen
 import com.example.plantguide.ui.theme.LeafGreen
 import com.example.plantguide.ui.theme.SoftGreen
 import com.example.plantguide.ui.theme.TextMuted
 
 @Composable
-fun StatusBadge(status: PlantStatus, modifier: Modifier = Modifier) {
-    val background = when (status) {
-        PlantStatus.HEALTHY -> LeafGreen
-        PlantStatus.NEEDS_WATER -> Color(0xFFF2B866)
-        PlantStatus.NEEDS_FERTILIZER -> Color(0xFFD9E3A8)
+fun StatusBadge(need: PlantNeed?, modifier: Modifier = Modifier) {
+    val background = when (need) {
+        null -> LeafGreen
+        PlantNeed.WATER -> Color(0xFFF2B866)
+        PlantNeed.PRUNING -> Color(0xFFB5A27A)
+        PlantNeed.FERTILIZER -> Color(0xFFD9E3A8)
     }
     Text(
-        text = status.label,
+        text = need?.label ?: "Sağlıklı",
         style = MaterialTheme.typography.labelMedium,
         color = Color.White,
         modifier = modifier
@@ -76,7 +77,7 @@ fun PlantCard(plant: Plant, onWaterClick: () -> Unit, modifier: Modifier = Modif
                         .clip(RoundedCornerShape(16.dp))
                 )
                 StatusBadge(
-                    status = plant.status,
+                    need = plant.needs.minOrNull(),
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(6.dp)
