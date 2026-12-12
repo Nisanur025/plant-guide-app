@@ -32,15 +32,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.plantguide.R
 import com.example.plantguide.ui.components.BotanicalDecoration
+import com.example.plantguide.ui.components.CustomTopBar
 import com.example.plantguide.ui.screens.home.components.CharacterHeight
 import com.example.plantguide.ui.screens.home.components.CharacterOverlap
 import com.example.plantguide.ui.screens.home.components.GardenStatusCard
 import com.example.plantguide.ui.screens.home.components.HomeCharacterSection
-import com.example.plantguide.ui.screens.home.components.HomeHeader
 import com.example.plantguide.ui.screens.home.components.QuickAccessCard
 import com.example.plantguide.ui.screens.home.components.TodaySection
 import com.example.plantguide.ui.screens.notification.components.NotificationRepository
-import com.example.plantguide.ui.screens.notification.components.NotificationViewModel
 import com.example.plantguide.ui.theme.PlantGuideTheme
 
 @Composable
@@ -57,10 +56,26 @@ fun HomeScreen(
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
     ) {
-        HomeHeader(
-            hasUnread = hasUnread,
-            onNotificationClick = onNotificationClick
-        )
+        Box(modifier = Modifier.fillMaxWidth()) {
+            BotanicalDecoration(
+                imageRes = R.drawable.leaf_3,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = (-12).dp, y = (-28).dp)
+                    .height(70.dp),
+                opacity = 0.65f
+            )
+
+            CustomTopBar(
+                title = "FloraMind",
+                subtitle = "Akıllı Bahçe Asistanı",
+                notificationPainter = painterResource(R.drawable.ic_notification),
+                hasNotificationBadge = hasUnread,
+                onNotificationClick = onNotificationClick,
+                showHandDraw = true,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
+        }
 
         // Katman kapsayıcı: dekorasyonlar altta, kaydırılan içerik üstte
         Box(

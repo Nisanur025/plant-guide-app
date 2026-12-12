@@ -1,22 +1,18 @@
 package com.example.plantguide.ui.screens.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,15 +23,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.plantguide.R
 import com.example.plantguide.ui.components.BotanicalDecoration
+import com.example.plantguide.ui.components.CustomTopBar
 import com.example.plantguide.ui.screens.settings.components.SettingsMenuItem
 import com.example.plantguide.ui.screens.settings.components.SettingsGroup
-import com.example.plantguide.ui.theme.DarkGreen
 import com.example.plantguide.ui.theme.LabelColor
 
 @Composable
@@ -70,6 +65,17 @@ fun SettingsScreen(
                 .rotate(200f),
             opacity = 0.45f
         )
+        // Sağ üst yaprak
+        BotanicalDecoration(
+            imageRes = R.drawable.leaf_6,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .statusBarsPadding()
+                .offset(x = 5.dp)
+                .height(150.dp)
+                .rotate(45f),
+            opacity = 0.45f
+        )
 
         Column(
             modifier = Modifier
@@ -77,41 +83,12 @@ fun SettingsScreen(
                 .statusBarsPadding()
         ) {
             // Üst bar
-            Box(modifier = Modifier.padding(horizontal = 20.dp)) {
-                BotanicalDecoration(
-                    imageRes = R.drawable.leaf_6,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = 25.dp, y = 0.dp)
-                        .height(150.dp)
-                        .rotate(45f),
-                    opacity = 0.45f
-                )
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_chevron_right),
-                        contentDescription = "Geri",
-                        tint = DarkGreen,
-                        modifier = Modifier
-                            .size(28.dp)
-                            .rotate(180f)
-                            .clickable { onBack() }
-                    )
-                    Text(
-                        text = "Ayarlar",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = DarkGreen,
-                        modifier = Modifier.padding(start = 12.dp)
-                    )
-                }
-            }
+            CustomTopBar(
+                title = "Ayarlar",
+                leftPainter = painterResource(R.drawable.ic_chevron_left),
+                onLeftIconClick = onBack,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
 
             LazyColumn(
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 96.dp)

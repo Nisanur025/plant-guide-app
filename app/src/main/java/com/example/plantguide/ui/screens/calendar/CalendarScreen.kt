@@ -25,13 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-
 import com.example.plantguide.R
 import com.example.plantguide.ui.components.BotanicalDecoration
+import com.example.plantguide.ui.components.CustomTopBar
 import com.example.plantguide.ui.screens.calendar.components.ViewModeToggle
 import com.example.plantguide.ui.screens.calendar.components.CalendarHeader
 import com.example.plantguide.ui.screens.calendar.components.CalendarMode
-import com.example.plantguide.ui.screens.calendar.components.CalendarTopBar
 import com.example.plantguide.ui.screens.calendar.components.GardenTask
 import com.example.plantguide.ui.screens.calendar.components.Legend
 import com.example.plantguide.ui.screens.calendar.components.MonthGrid
@@ -45,7 +44,6 @@ import com.example.plantguide.ui.screens.calendar.components.upcoming
 import com.example.plantguide.ui.screens.calendar.components.weekList
 import com.example.plantguide.ui.screens.calendar.components.weekStartOf
 import com.example.plantguide.ui.theme.CreamBg
-
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -176,7 +174,11 @@ fun CalendarScreen() {
                         horizontal = 20.dp,
                     )
                 ) {
-                    CalendarTopBar()
+                    CustomTopBar(
+                        title = "Takvim",
+                        subtitle = "Doğru zamanda, doğru bakım",
+                        showHandDraw = true
+                    )
                 }
 
                 // KAYDIRILABİLİR ALAN

@@ -2,8 +2,18 @@ package com.example.plantguide.ui.screens
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -15,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -73,34 +84,49 @@ fun MainScreen() {
     ) { innerPadding ->
 
         val fabOverhang = 32.dp
-        val isAssistant = currentRoute == Screen.AssistantScreen.route
+        // Rotaya göre değişmeyen sabit boşluk
+        val screenModifier = Modifier
+            .fillMaxSize()
+            .padding(
+                top = innerPadding.calculateTopPadding(),
+                bottom = (innerPadding.calculateBottomPadding() - fabOverhang)
+                    .coerceAtLeast(0.dp)
+            )
 
-        val navHostPadding =
-            if (isAssistant) {
-                PaddingValues(0.dp) // Asistan ekranı tüm alanı kaplasın
-            } else {
-                PaddingValues(
-                    top = innerPadding.calculateTopPadding(),
-                    bottom = (innerPadding.calculateBottomPadding() - fabOverhang)
-                        .coerceAtLeast(0.dp)
-                )
-            }
         Box(modifier = Modifier.fillMaxSize()) {
             NavHost(
                 navController = navController,
                 startDestination = Screen.HomeScreen.route,
-                modifier = Modifier.padding(navHostPadding)
-            ) {
-
+                modifier = Modifier.fillMaxSize(),
+                enterTransition = {
+                    fadeIn(tween(700, easing = FastOutSlowInEasing)) +
+                            scaleIn(tween(700, easing = FastOutSlowInEasing), initialScale = 0.88f)
+                },
+                exitTransition = {
+                    fadeOut(tween(500, easing = FastOutSlowInEasing))
+                },
+                popEnterTransition = {
+                    fadeIn(tween(700, easing = FastOutSlowInEasing)) +
+                            scaleIn(tween(700, easing = FastOutSlowInEasing), initialScale = 0.88f)
+                },
+                popExitTransition = {
+                    fadeOut(tween(500, easing = FastOutSlowInEasing))
+                }
+            )
+            {
                 composable(Screen.HomeScreen.route) {
-                    HomeScreen(
-                        onNotificationClick = { navController.navigate(Screen.NotificationScreen.route) }
-                    )
+                    Box(screenModifier) {
+                        HomeScreen(
+                            onNotificationClick = { navController.navigate(Screen.NotificationScreen.route) }
+                        )
+                    }
                 }
                 composable(Screen.MyPlantsScreen.route) {
-                    MyPlantsScreen(onPlantClick ={ id ->
-                        navController.navigate(Screen.PlantDetailScreen.createRoute(id))
-                    })
+                    Box(screenModifier) {
+                        MyPlantsScreen(onPlantClick = { id ->
+                            navController.navigate(Screen.PlantDetailScreen.createRoute(id))
+                        })
+                    }
                 }
                 composable(Screen.AssistantScreen.route) {
                     AssistantScreen(
@@ -113,27 +139,43 @@ fun MainScreen() {
                         resetSignal = assistantReset
                     )
                 }
-                composable(Screen.CalendarScreen.route) { CalendarScreen() }
+                composable(Screen.CalendarScreen.route) {
+                    Box(screenModifier) { CalendarScreen() }
+                }
                 composable(Screen.ProfileScreen.route) {
-                    ProfileScreen(
-                        onAssistantClick = { navigateToTab(navController, Screen.AssistantScreen.route) },
-                        onSettingsClick = { navController.navigate(Screen.SettingsScreen.route) }
-                    )
+                    Box(screenModifier) {
+                        ProfileScreen(
+                            onAssistantClick = { navigateToTab(navController, Screen.AssistantScreen.route) },
+                            onSettingsClick = { navController.navigate(Screen.SettingsScreen.route) }
+                        )
+                    }
                 }
                 composable(Screen.SettingsScreen.route) {
-                    SettingsScreen(onBack = { navController.popBackStack() })
+                    Box(screenModifier) {
+                        SettingsScreen(onBack = { navController.popBackStack() })
+                    }
                 }
-                composable(Screen.NotificationScreen.route){
-                    NotificationScreen(onBack = {navController.popBackStack()})
+                composable(Screen.NotificationScreen.route) {
+                    Box(screenModifier) {
+                        NotificationScreen(onBack = { navController.popBackStack() })
+                    }
                 }
                 composable(Screen.PlantDetailScreen.route) { entry ->
-                    val plantId = entry.arguments?.getString("plantId")
-                    PlantDetailScreen(plantId = plantId)
+                    Box(screenModifier) {
+                        PlantDetailScreen(plantId = entry.arguments?.getString("plantId"))
+                    }
                 }
-
             }
         }
     }
+}
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.direction(
+    tabs: List<String>
+): Int {
+    val from = tabs.indexOf(initialState.destination.route)
+    val to = tabs.indexOf(targetState.destination.route)
+    return if (from >= 0 && to >= 0 && to < from) -1 else 1
 }
 
 private fun navigateToTab(navController: NavController, route: String) {

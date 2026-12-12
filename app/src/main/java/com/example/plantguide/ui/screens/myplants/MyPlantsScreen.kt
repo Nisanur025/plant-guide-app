@@ -9,11 +9,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,14 +29,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.plantguide.R
 import com.example.plantguide.data.FakePlants
 import com.example.plantguide.ui.components.BotanicalDecoration
+import com.example.plantguide.ui.components.CustomTopBar
 import com.example.plantguide.ui.screens.myplants.components.AddPlantSheet
 import com.example.plantguide.ui.screens.myplants.components.FilterChipRow
-import com.example.plantguide.ui.screens.myplants.components.MyPlantsHeader
 import com.example.plantguide.ui.screens.myplants.components.PlantCard
 import com.example.plantguide.ui.screens.myplants.components.PlantFilter
 import com.example.plantguide.ui.screens.myplants.components.SearchField
@@ -70,7 +78,23 @@ fun MyPlantsScreen(onPlantClick : (String) -> Unit = {}) {
                     .fillMaxSize()
                     .statusBarsPadding()
             ) {
-                MyPlantsHeader(onAddClick = { showAddSheet = true })
+                CustomTopBar(
+                    title = "Bitkilerim",
+                    subtitle = "Bahçende ${FakePlants.size} bitki bulunuyor",
+                    actionContent = {
+                        Button(onClick = { showAddSheet = true }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_plus),
+                                contentDescription = null,
+                                modifier = Modifier.size(ButtonDefaults.IconSize)
+                            )
+                            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                            Text("Ekle", style = MaterialTheme.typography.bodyMedium)
+                        }
+                    },
+                    showHandDraw = true,
+                    modifier = Modifier.padding(horizontal = 8.dp)
+                )
                 var query by rememberSaveable { mutableStateOf("") }
                 var selectedFilter by rememberSaveable { mutableStateOf(PlantFilter.ALL) }
 

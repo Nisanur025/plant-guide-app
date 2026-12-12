@@ -38,13 +38,20 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.res.painterResource
 import androidx.core.app.ActivityCompat
 import com.example.plantguide.R
 import com.example.plantguide.ui.components.BotanicalDecoration
-import com.example.plantguide.ui.screens.assistant.components.AssistantHeader
+import com.example.plantguide.ui.components.CustomTopBar
 import com.example.plantguide.ui.screens.assistant.components.CameraScreen
 import com.example.plantguide.ui.screens.assistant.components.ChatInputBar
 import com.example.plantguide.ui.screens.assistant.components.MessageBubble
+import com.example.plantguide.ui.theme.HeaderGreen
 import com.example.plantguide.ui.theme.ScreenBackground
 
 @Composable
@@ -187,7 +194,26 @@ fun AssistantScreen(
                     bottom = bottomPadding
                 )
         ) {
-            AssistantHeader(onBack = onBack)
+            CustomTopBar(
+                title = "Bitki Asistanı",
+                subtitle = "Akıllı bahçe rehberin",
+                leadingContent = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_chevron_left),
+                                contentDescription = "Geri",
+                                tint = HeaderGreen
+                            )
+                        }
+                        Image(
+                            painter = painterResource(R.drawable.ic_robot),
+                            contentDescription = null,
+                            modifier = Modifier.size(40.dp)
+                        )
+                    }
+                }
+            )
             LazyColumn(
                 state = listState,
                 modifier = Modifier

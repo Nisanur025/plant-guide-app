@@ -33,6 +33,11 @@ val appTypography = Typography(
         fontWeight = FontWeight.SemiBold,
         fontSize = 22.sp
     ),
+    titleMedium = TextStyle(
+        fontFamily = LoraFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp
+    ),
     bodyLarge = TextStyle(
         fontFamily = PoppinsFamily,
         fontWeight = FontWeight.Normal,
@@ -42,6 +47,11 @@ val appTypography = Typography(
         fontFamily = PoppinsFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp
+    ),
+    bodySmall = TextStyle(
+        fontFamily = PoppinsFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.5.sp
     ),
     labelMedium = TextStyle(
         fontFamily = PoppinsFamily,
