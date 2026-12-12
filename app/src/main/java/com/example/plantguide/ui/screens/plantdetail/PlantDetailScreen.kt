@@ -1,32 +1,37 @@
 package com.example.plantguide.ui.screens.plantdetail
 
-import com.example.plantguide.R
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.plantguide.R
 import com.example.plantguide.data.FakePlants
+import com.example.plantguide.ui.components.BotanicalDecoration
 import com.example.plantguide.ui.components.CustomTopBar
+import com.example.plantguide.ui.screens.plantdetail.components.PlantDetailHeader
+import com.example.plantguide.ui.screens.plantdetail.components.PlantDetailTabs
+import com.example.plantguide.ui.screens.plantdetail.data.fakePlantDetails
 import com.example.plantguide.ui.theme.CreamBg
 
 @Composable
-
 fun PlantDetailScreen(
     plantId: String?,
     onBack: () -> Unit = {}
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(CreamBg)
-    ) {
+    // Kimliği eşleşen bitkiyi bul, yoksa ilkini göster
+    val plant = fakePlantDetails.find { it.id == plantId } ?: fakePlantDetails.first()
+    // Seçili sekme: 0 Gözlem, 1 Rehber, 2 Geçmiş
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+
+    Column(Modifier.fillMaxSize().background(CreamBg)) {
         CustomTopBar(
             title = "Bitki Detayı",
             subtitle = "Her gün biraz daha yeşil",
@@ -34,6 +39,36 @@ fun PlantDetailScreen(
             onLeftIconClick = onBack,
             modifier = Modifier.padding(horizontal = 8.dp)
         )
+
+        // Başlığın altındaki her şey kayar
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 48.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+
+            Box {
+                BotanicalDecoration(
+                    imageRes = R.drawable.leaf_1,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .offset(x = (-20).dp, y = 3.dp)
+                        .height(60.dp)
+                        .rotate(15f),
+                    opacity = 0.5f
+                )
+                PlantDetailHeader(
+                    name = plant.name,
+                    latinName = plant.latinName,
+                    status = plant.status,
+                    location = plant.location,
+                    imageRes = plant.imageRes
+                )
+            }
+            PlantDetailTabs(selected = tab, onSelect = { tab = it })
+        }
     }
 }
 
