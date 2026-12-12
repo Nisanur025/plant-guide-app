@@ -162,7 +162,10 @@ fun MainScreen() {
                 }
                 composable(Screen.PlantDetailScreen.route) { entry ->
                     Box(screenModifier) {
-                        PlantDetailScreen(plantId = entry.arguments?.getString("plantId"))
+                        PlantDetailScreen(
+                            plantId = entry.arguments?.getString("plantId"),
+                            onBack = {navController.popBackStack()}
+                        )
                     }
                 }
             }
