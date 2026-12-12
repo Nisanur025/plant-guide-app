@@ -37,7 +37,7 @@ import com.example.plantguide.ui.theme.CreamBg
 import com.example.plantguide.ui.theme.PlantGuideTheme
 
 @Composable
-fun MyPlantsScreen() {
+fun MyPlantsScreen(onPlantClick : (String) -> Unit = {}) {
     var showAddSheet by remember { mutableStateOf(false) }
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -91,7 +91,11 @@ fun MyPlantsScreen() {
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(filteredPlants, key = { it.id }) { plant ->
-                        PlantCard(plant = plant, onWaterClick = { })
+                        PlantCard(
+                            plant = plant,
+                            onWaterClick = { },
+                            onClick = { onPlantClick(plant.id.toString()) }
+                        )
                     }
                 }
             }

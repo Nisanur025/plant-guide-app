@@ -29,6 +29,7 @@ import com.example.plantguide.ui.screens.calendar.CalendarScreen
 import com.example.plantguide.ui.screens.home.HomeScreen
 import com.example.plantguide.ui.screens.myplants.MyPlantsScreen
 import com.example.plantguide.ui.screens.notification.NotificationScreen
+import com.example.plantguide.ui.screens.plantdetail.PlantDetailScreen
 import com.example.plantguide.ui.screens.profile.ProfileScreen
 import com.example.plantguide.ui.theme.PlantGuideTheme
 import com.example.plantguide.ui.screens.settings.SettingsScreen
@@ -96,7 +97,11 @@ fun MainScreen() {
                         onNotificationClick = { navController.navigate(Screen.NotificationScreen.route) }
                     )
                 }
-                composable(Screen.MyPlantsScreen.route) { MyPlantsScreen() }
+                composable(Screen.MyPlantsScreen.route) {
+                    MyPlantsScreen(onPlantClick ={ id ->
+                        navController.navigate(Screen.PlantDetailScreen.createRoute(id))
+                    })
+                }
                 composable(Screen.AssistantScreen.route) {
                     AssistantScreen(
                         contentPadding = innerPadding,
@@ -120,6 +125,10 @@ fun MainScreen() {
                 }
                 composable(Screen.NotificationScreen.route){
                     NotificationScreen(onBack = {navController.popBackStack()})
+                }
+                composable(Screen.PlantDetailScreen.route) { entry ->
+                    val plantId = entry.arguments?.getString("plantId")
+                    PlantDetailScreen(plantId = plantId)
                 }
 
             }
