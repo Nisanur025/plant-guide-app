@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -16,8 +17,13 @@ import com.example.plantguide.R
 import com.example.plantguide.data.FakePlants
 import com.example.plantguide.ui.components.BotanicalDecoration
 import com.example.plantguide.ui.components.CustomTopBar
+import com.example.plantguide.ui.components.DottedWave
+import com.example.plantguide.ui.components.WaveDecoration
+import com.example.plantguide.ui.screens.plantdetail.components.PhotoAnalysisCard
 import com.example.plantguide.ui.screens.plantdetail.components.PlantDetailHeader
 import com.example.plantguide.ui.screens.plantdetail.components.PlantDetailTabs
+import com.example.plantguide.ui.screens.plantdetail.components.QuoteBanner
+import com.example.plantguide.ui.screens.plantdetail.components.ReminderCard
 import com.example.plantguide.ui.screens.plantdetail.data.fakePlantDetails
 import com.example.plantguide.ui.theme.CreamBg
 
@@ -31,43 +37,82 @@ fun PlantDetailScreen(
     // Seçili sekme: 0 Gözlem, 1 Rehber, 2 Geçmiş
     var tab by rememberSaveable { mutableIntStateOf(0) }
 
-    Column(Modifier.fillMaxSize().background(CreamBg)) {
-        CustomTopBar(
-            title = "Bitki Detayı",
-            subtitle = "Her gün biraz daha yeşil",
-            leftPainter = painterResource(R.drawable.ic_chevron_left),
-            onLeftIconClick = onBack,
-            modifier = Modifier.padding(horizontal = 8.dp)
-        )
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(CreamBg)
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            CustomTopBar(
+                title = "Bitki Detayı",
+                subtitle = "Her gün biraz daha yeşil",
+                leftPainter = painterResource(R.drawable.ic_chevron_left),
+                onLeftIconClick = onBack,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
 
-        // Başlığın altındaki her şey kayar
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 48.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
+            // Başlığın altındaki her şey kayar
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 48.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
 
-            Box {
-                BotanicalDecoration(
-                    imageRes = R.drawable.leaf_1,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .offset(x = (-20).dp, y = 3.dp)
-                        .height(60.dp)
-                        .rotate(15f),
-                    opacity = 0.5f
-                )
-                PlantDetailHeader(
-                    name = plant.name,
-                    latinName = plant.latinName,
-                    status = plant.status,
-                    location = plant.location,
-                    imageRes = plant.imageRes
-                )
+                Box {
+                    WaveDecoration(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .fillMaxWidth()
+                            .height(64.dp)
+                    )
+                    BotanicalDecoration(
+                        imageRes = R.drawable.leaf_1,
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .offset(x = (-20).dp, y = 3.dp)
+                            .height(60.dp)
+                            .rotate(15f),
+                        opacity = 0.5f
+                    )
+                    PlantDetailHeader(
+                        name = plant.name,
+                        latinName = plant.latinName,
+                        status = plant.status,
+                        location = plant.location,
+                        imageRes = plant.imageRes
+                    )
+                }
+                PlantDetailTabs(selected = tab, onSelect = { tab = it })
+                when (tab) {
+                    0 -> {
+                        Box {
+                            DottedWave(
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .offset(y = 31.dp)
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .rotate(-9f)
+                            )
+                            PhotoAnalysisCard(
+                                plant.analysis,
+                                onGalleryClick = {},
+                                onCameraClick = {}
+                            )
+                        }
+                        ReminderCard(plant.reminder, onSeeAllClick = {})
+                        QuoteBanner(plant.bannerRes)
+                    }
+                    1-> {
+                        Text("Rehber Yakında")
+                    }
+                    else ->{
+                        Text("Geçmiş yakında")
+                    }
+                }
             }
-            PlantDetailTabs(selected = tab, onSelect = { tab = it })
         }
     }
 }

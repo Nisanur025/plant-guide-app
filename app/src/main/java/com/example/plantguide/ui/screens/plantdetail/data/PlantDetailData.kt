@@ -44,6 +44,6 @@ val fakePlantDetails = listOf(
             photoRes = R.drawable.plant_rose
         ),
         reminder = Reminder("Sulama Kontrolü", "Yarın, 09:00", "Yakında"),
-        bannerRes = R.drawable.banner_handwriting
+        bannerRes = R.drawable.banner_plant_detail
     )
 )
