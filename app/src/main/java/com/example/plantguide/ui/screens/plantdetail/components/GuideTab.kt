@@ -1,5 +1,7 @@
 package com.example.plantguide.ui.screens.plantdetail.components
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,12 +16,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.plantguide.ui.components.BotanicalDecoration
 import com.example.plantguide.ui.screens.plantdetail.data.PlantGuide
 import com.example.plantguide.ui.theme.ActiveColor
 import com.example.plantguide.ui.theme.CardColor
@@ -87,21 +89,14 @@ fun GuideTab(
                     InfoCard(problem.iconRes, problem.title, problem.description)
                 }
             }
-            BotanicalDecoration(
-                imageRes = R.drawable.leaf_3,
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .height(60.dp)
-                    .rotate(-20f),
-                opacity = 0.5f
-            )
+            GuideBanner(imageRes = R.drawable.banner_guide)
 
         }
     }
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+fun SectionTitle(text: String) {
     Text(
         text = text,
         fontFamily = FontFamily.Serif,
@@ -117,6 +112,7 @@ private fun InfoCard(
     title: String,
     description: String,
     color: Color = CardColor,
+    accent: Accent = accentForIcon(iconRes),   //renk ikondan otomatik gelir
     trailing: @Composable () -> Unit = {}
 ) {
     val shape = RoundedCornerShape(18.dp)
@@ -130,16 +126,33 @@ private fun InfoCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(
-            painter = painterResource(iconRes),
-            contentDescription = null,
-            tint = Color(0xFF8A9A7B),
-            modifier = Modifier.size(28.dp)
-        )
+        Box(
+            Modifier.size(40.dp).background(accent.soft, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = accent.color,
+                modifier = Modifier.size(22.dp)
+            )
+        }
         Column(Modifier.weight(1f)) {
             Text(title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
             Text(description, color = MutedText, fontSize = 12.sp, lineHeight = 16.sp)
         }
         trailing()
     }
+}
+@Composable
+fun GuideBanner(@DrawableRes imageRes: Int) {
+    Image(
+        painter = painterResource(imageRes),
+        contentDescription = "Bitkilerini tanı, ihtiyacını öğren, bakımı kolaylaştır.",
+        contentScale = ContentScale.FillWidth,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 0.dp, vertical = 10.dp)
+            .clip(RoundedCornerShape(20.dp))
+    )
 }

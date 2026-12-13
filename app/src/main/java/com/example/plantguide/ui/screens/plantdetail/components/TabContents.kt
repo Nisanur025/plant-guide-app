@@ -4,6 +4,7 @@
     import androidx.compose.foundation.Image
     import androidx.compose.foundation.background
     import androidx.compose.foundation.layout.Arrangement
+    import androidx.compose.foundation.layout.Box
     import androidx.compose.foundation.layout.Column
     import androidx.compose.foundation.layout.ColumnScope
     import androidx.compose.foundation.layout.PaddingValues
@@ -39,6 +40,7 @@
     import com.example.plantguide.ui.screens.plantdetail.data.PhotoAnalysis
     import com.example.plantguide.ui.screens.plantdetail.data.Reminder
     import com.example.plantguide.ui.theme.DarkGreen
+    import com.example.plantguide.ui.theme.IconGreen
     import com.example.plantguide.ui.theme.LoraFontFamily
     import com.example.plantguide.ui.theme.MutedText
 
@@ -94,7 +96,7 @@
         onGalleryClick: () -> Unit,
         onCameraClick: () -> Unit
     ) {
-        SectionCard(R.drawable.ic_camera, "Son Fotoğraf Analizi", "${analysis.timeAgo} >") {
+        SectionCard(R.drawable.ic_camera, "Son Fotoğraf Analizi", "Tümünü Gör >") {
             Row {
                 Image(
                     painter = painterResource(analysis.photoRes),
@@ -136,6 +138,8 @@
 
     @Composable
     fun ReminderCard(reminder: Reminder, onSeeAllClick: () -> Unit) {
+        val accent = accentForIcon(R.drawable.ic_drop)
+
         SectionCard(
             R.drawable.ic_notification,
             "Bildirimler",
@@ -143,13 +147,18 @@
             onActionClick = onSeeAllClick
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_drop),
-                    contentDescription = null,
-                    tint = DarkGreen,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(Modifier.width(10.dp))
+                Box(
+                    Modifier.size(40.dp).background(accent.soft, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_drop),
+                        contentDescription = null,
+                        tint = accent.color,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(reminder.title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                     Text(reminder.time, fontSize = 12.sp, color = MutedText)

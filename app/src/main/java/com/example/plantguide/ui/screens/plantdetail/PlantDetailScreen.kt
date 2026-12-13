@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -19,6 +18,7 @@ import com.example.plantguide.ui.components.BotanicalDecoration
 import com.example.plantguide.ui.components.CustomTopBar
 import com.example.plantguide.ui.components.DottedWave
 import com.example.plantguide.ui.components.WaveDecoration
+import com.example.plantguide.ui.screens.plantdetail.components.CareTab
 import com.example.plantguide.ui.screens.plantdetail.components.GuideTab
 import com.example.plantguide.ui.screens.plantdetail.components.PhotoAnalysisCard
 import com.example.plantguide.ui.screens.plantdetail.components.PlantDetailHeader
@@ -113,7 +113,7 @@ fun PlantDetailScreen(
                         GuideTab(plant.name, fakeGuide, activeRoutineId, onApplyRoutine = { activeRoutineId = it })
                     }
                     else ->{
-                        Text("Geçmiş yakında")
+                        CareTab(plantId = plant.id)
                     }
                 }
             }

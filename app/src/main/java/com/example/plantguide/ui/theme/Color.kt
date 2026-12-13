@@ -39,6 +39,7 @@ val IconBgColor = Color(0xFFDDE6CC)
 val IconTint = Color(0xFF4F7A4A)
 val HeaderGreen = Color(0xFF4A6B4F)
 val ActiveColor = Color(0xFFE6EAD6)
+val IconGreen = Color(0xFF8A9A7B)
 
 enum class EventType(val color: Color, val label: String, val shortLabel: String) {
     EKIM(Color(0xFF5E8F4E), "Ekim Zamanı", "Ekim"),
