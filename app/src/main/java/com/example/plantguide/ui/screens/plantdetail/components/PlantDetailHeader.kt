@@ -170,7 +170,7 @@ private fun InfoRow(@DrawableRes icon: Int, text: String, onClick: (() -> Unit)?
 fun PlantDetailTabs(selected: Int, onSelect: (Int) -> Unit) {
     val tabs = listOf(
         "Gözlem" to R.drawable.ic_leaf,
-        "Rehber" to R.drawable.ic_document,
+        "Rehber" to R.drawable.ic_book,
         "Geçmiş" to R.drawable.ic_history
     )
     Row(

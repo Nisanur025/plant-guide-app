@@ -1,0 +1,145 @@
+package com.example.plantguide.ui.screens.plantdetail.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.plantguide.ui.components.BotanicalDecoration
+import com.example.plantguide.ui.screens.plantdetail.data.PlantGuide
+import com.example.plantguide.ui.theme.ActiveColor
+import com.example.plantguide.ui.theme.CardColor
+import com.example.plantguide.ui.theme.DarkGreen
+import com.example.plantguide.ui.theme.MutedText
+import com.example.plantguide.R
+import com.example.plantguide.ui.components.DottedWave
+
+@Composable
+fun GuideTab(
+    plantName: String,
+    guide: PlantGuide,
+    activeRoutineId: Int,
+    onApplyRoutine: (Int) -> Unit
+) {
+    Box(Modifier.fillMaxWidth()) {
+        DottedWave(
+            Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = 160.dp)
+                .fillMaxWidth()
+                .height(48.dp)
+                .rotate(-9f)
+        )
+
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (guide.tips.isNotEmpty()) {
+                SectionTitle("$plantName Neyi Sever?")
+                guide.tips.forEach { tip ->
+                    InfoCard(tip.iconRes, tip.title, tip.description)
+                }
+            }
+
+
+            if (guide.routines.isNotEmpty()) {
+                SectionTitle("Bakım Şablonu")
+                guide.routines.forEach { routine ->
+                    val isActive = routine.id == activeRoutineId
+                    InfoCard(
+                        iconRes = routine.iconRes,
+                        title = routine.title,
+                        description = routine.description,
+                        color = if (isActive) ActiveColor else CardColor,
+                        trailing = {
+                            Text(
+                                text = if (isActive) "Aktif" else "Uygula",
+                                color = DarkGreen,
+                                fontSize = 12.sp,
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(if (isActive) Color.White else ActiveColor)
+                                    .clickable(enabled = !isActive) { onApplyRoutine(routine.id) }
+                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                            )
+                        }
+                    )
+                }
+            }
+            if (guide.problems.isNotEmpty()) {
+                SectionTitle("Dikkat Edilecek Sorunlar")
+                guide.problems.forEach { problem ->
+                    InfoCard(problem.iconRes, problem.title, problem.description)
+                }
+            }
+            BotanicalDecoration(
+                imageRes = R.drawable.leaf_3,
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .height(60.dp)
+                    .rotate(-20f),
+                opacity = 0.5f
+            )
+
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        fontFamily = FontFamily.Serif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 18.sp,
+        modifier = Modifier.padding(top = 8.dp)
+    )
+}
+
+@Composable
+private fun InfoCard(
+    iconRes: Int,
+    title: String,
+    description: String,
+    color: Color = CardColor,
+    trailing: @Composable () -> Unit = {}
+) {
+    val shape = RoundedCornerShape(18.dp)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(elevation = 3.dp, shape = shape)
+            .background(color, shape)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = Color(0xFF8A9A7B),
+            modifier = Modifier.size(28.dp)
+        )
+        Column(Modifier.weight(1f)) {
+            Text(title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+            Text(description, color = MutedText, fontSize = 12.sp, lineHeight = 16.sp)
+        }
+        trailing()
+    }
+}

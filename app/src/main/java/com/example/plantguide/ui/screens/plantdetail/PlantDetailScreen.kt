@@ -19,11 +19,13 @@ import com.example.plantguide.ui.components.BotanicalDecoration
 import com.example.plantguide.ui.components.CustomTopBar
 import com.example.plantguide.ui.components.DottedWave
 import com.example.plantguide.ui.components.WaveDecoration
+import com.example.plantguide.ui.screens.plantdetail.components.GuideTab
 import com.example.plantguide.ui.screens.plantdetail.components.PhotoAnalysisCard
 import com.example.plantguide.ui.screens.plantdetail.components.PlantDetailHeader
 import com.example.plantguide.ui.screens.plantdetail.components.PlantDetailTabs
 import com.example.plantguide.ui.screens.plantdetail.components.QuoteBanner
 import com.example.plantguide.ui.screens.plantdetail.components.ReminderCard
+import com.example.plantguide.ui.screens.plantdetail.data.fakeGuide
 import com.example.plantguide.ui.screens.plantdetail.data.fakePlantDetails
 import com.example.plantguide.ui.theme.CreamBg
 
@@ -36,6 +38,7 @@ fun PlantDetailScreen(
     val plant = fakePlantDetails.find { it.id == plantId } ?: fakePlantDetails.first()
     // Seçili sekme: 0 Gözlem, 1 Rehber, 2 Geçmiş
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var activeRoutineId by rememberSaveable { mutableIntStateOf(1) }
 
     Box(
         modifier = Modifier
@@ -85,6 +88,7 @@ fun PlantDetailScreen(
                     )
                 }
                 PlantDetailTabs(selected = tab, onSelect = { tab = it })
+
                 when (tab) {
                     0 -> {
                         Box {
@@ -106,7 +110,7 @@ fun PlantDetailScreen(
                         QuoteBanner(plant.bannerRes)
                     }
                     1-> {
-                        Text("Rehber Yakında")
+                        GuideTab(plant.name, fakeGuide, activeRoutineId, onApplyRoutine = { activeRoutineId = it })
                     }
                     else ->{
                         Text("Geçmiş yakında")
@@ -116,6 +120,7 @@ fun PlantDetailScreen(
         }
     }
 }
+
 
 @Preview
 @Composable
