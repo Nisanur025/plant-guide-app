@@ -13,17 +13,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -46,8 +50,8 @@ import com.example.plantguide.ui.screens.notification.NotificationScreen
 import com.example.plantguide.ui.screens.plantdetail.PlantDetailScreen
 import com.example.plantguide.ui.screens.plantdetail.components.CameraScreen
 import com.example.plantguide.ui.screens.profile.ProfileScreen
-import com.example.plantguide.ui.theme.PlantGuideTheme
 import com.example.plantguide.ui.screens.settings.SettingsScreen
+import com.example.plantguide.ui.theme.PlantGuideTheme
 import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -73,11 +77,42 @@ fun MainScreen() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val isCameraRoute = currentRoute?.startsWith("camera_screen") == true
+
+    // Kameradan fotoğraf çekilip çıkıldığında hedef ekrana dönülürken bottom bar'ı anında gizle
+    var pendingPhotoAfterCamera by remember { mutableStateOf(false) }
+    var isDetailProcessing by remember { mutableStateOf(false) }
+
+    DisposableEffect(navController) {
+        val listener = NavController.OnDestinationChangedListener { _, destination: NavDestination, _ ->
+            if (destination.route?.startsWith("camera_screen") == true) {
+                pendingPhotoAfterCamera = false
+            }
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose {
+            navController.removeOnDestinationChangedListener(listener)
+        }
+    }
+
+    val currentEntryCapturedImage by (backStackEntry?.savedStateHandle
+        ?.getStateFlow<String?>(KEY_CAPTURED_IMAGE, null)
+        ?.collectAsState()) ?: remember { mutableStateOf(null) }
+
+    if (currentEntryCapturedImage != null && currentRoute == Screen.PlantDetailScreen.route) {
+        pendingPhotoAfterCamera = false
+    }
+
+    val hideBottomBar = isCameraRoute ||
+            isDetailProcessing ||
+            pendingPhotoAfterCamera ||
+            (currentRoute == Screen.PlantDetailScreen.route && currentEntryCapturedImage != null)
+
     val selectedIndex = items.indexOfFirst { it.route == currentRoute }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            if (!isCameraRoute) {
+            if (!hideBottomBar) {
                 CustomBottomBar(
                     items = items,
                     selectedIndex = selectedIndex,
@@ -89,7 +124,6 @@ fun MainScreen() {
     ) { innerPadding ->
 
         val fabOverhang = 32.dp
-        // Rotaya göre değişmeyen sabit boşluk
         val screenModifier = Modifier
             .fillMaxSize()
             .padding(
@@ -117,8 +151,7 @@ fun MainScreen() {
                 popExitTransition = {
                     fadeOut(tween(500, easing = FastOutSlowInEasing))
                 }
-            )
-            {
+            ) {
                 composable(Screen.HomeScreen.route) {
                     Box(screenModifier) {
                         HomeScreen(
@@ -180,11 +213,23 @@ fun MainScreen() {
                         .getStateFlow<String?>(KEY_CAPTURED_IMAGE, null)
                         .collectAsState()
 
-                    Box(screenModifier) {
+                    val isDetailFullScreen = isDetailProcessing || captured != null || pendingPhotoAfterCamera
+
+                    Box(
+                        modifier = if (isDetailFullScreen) {
+                            Modifier.fillMaxSize()
+                        } else {
+                            screenModifier
+                        }
+                    ) {
                         PlantDetailScreen(
                             plantId = entry.arguments?.getString("plantId"),
                             capturedImagePath = captured,
-                            onCapturedImageConsumed = { entry.savedStateHandle[KEY_CAPTURED_IMAGE] = null },
+                            onCapturedImageConsumed = {
+                                entry.savedStateHandle[KEY_CAPTURED_IMAGE] = null
+                                pendingPhotoAfterCamera = false
+                            },
+                            onProcessingChanged = { processing -> isDetailProcessing = processing },
                             onBack = { navController.popBackStack() },
                             onOpenCamera = { plantName ->
                                 navController.navigate(Screen.CameraScreen.createRoute(plantName))
@@ -207,7 +252,7 @@ fun MainScreen() {
                                 scaleIn(tween(700, easing = FastOutSlowInEasing), initialScale = 0.88f)
                     },
                     popExitTransition = {
-                        fadeOut(tween(200, easing = FastOutSlowInEasing))
+                        fadeOut(tween(500, easing = FastOutSlowInEasing))
                     }
                 ) { entry ->
                     val context = LocalContext.current
@@ -215,6 +260,7 @@ fun MainScreen() {
 
                     fun finishWith(path: String?) {
                         if (path != null) {
+                            pendingPhotoAfterCamera = true
                             navController.previousBackStackEntry
                                 ?.savedStateHandle?.set(KEY_CAPTURED_IMAGE, path)
                         }
