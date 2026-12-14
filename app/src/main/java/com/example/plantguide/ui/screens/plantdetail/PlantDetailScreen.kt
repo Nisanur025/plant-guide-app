@@ -18,6 +18,7 @@ import com.example.plantguide.ui.components.BotanicalDecoration
 import com.example.plantguide.ui.components.CustomTopBar
 import com.example.plantguide.ui.components.DottedWave
 import com.example.plantguide.ui.components.WaveDecoration
+import com.example.plantguide.ui.screens.plantdetail.components.BottomSheetAddReminder
 import com.example.plantguide.ui.screens.plantdetail.components.CareTab
 import com.example.plantguide.ui.screens.plantdetail.components.GuideTab
 import com.example.plantguide.ui.screens.plantdetail.components.PhotoAnalysisCard
@@ -39,7 +40,7 @@ fun PlantDetailScreen(
     // Seçili sekme: 0 Gözlem, 1 Rehber, 2 Geçmiş
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var activeRoutineId by rememberSaveable { mutableIntStateOf(1) }
-
+    var showSheet by rememberSaveable { mutableStateOf(false) }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -106,7 +107,7 @@ fun PlantDetailScreen(
                                 onCameraClick = {}
                             )
                         }
-                        ReminderCard(plant.reminder, onSeeAllClick = {})
+                        ReminderCard(plant.reminder, onSeeAllClick = {}, addReminderClick = {showSheet = true})
                         QuoteBanner(plant.bannerRes)
                     }
                     1-> {
@@ -117,6 +118,13 @@ fun PlantDetailScreen(
                     }
                 }
             }
+        }
+        if (showSheet) {
+            BottomSheetAddReminder(
+                plantName = plant.name,
+                location = plant.location,
+                onDismiss = { showSheet = false }
+            )
         }
     }
 }
