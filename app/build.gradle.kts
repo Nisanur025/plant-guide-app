@@ -42,6 +42,7 @@ android {
 dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.foundation.layout)
+    implementation(libs.androidx.compose.runtime.livedata)
     implementation(libs.androidx.compose.runtime.saveable)
     implementation(libs.androidx.compose.ui.unit)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)

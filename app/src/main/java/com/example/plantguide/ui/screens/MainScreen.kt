@@ -8,48 +8,54 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.plantguide.R
 import com.example.plantguide.model.NavItem
 import com.example.plantguide.navigation.Screen
 import com.example.plantguide.ui.components.CustomBottomBar
 import com.example.plantguide.ui.screens.assistant.AssistantScreen
+import com.example.plantguide.ui.screens.assistant.ChatMessage
+import com.example.plantguide.ui.screens.assistant.components.KEY_CAPTURED_IMAGE
+import com.example.plantguide.ui.screens.assistant.components.copyUriToCacheFile
+import com.example.plantguide.ui.screens.assistant.sampleMessages
 import com.example.plantguide.ui.screens.calendar.CalendarScreen
 import com.example.plantguide.ui.screens.home.HomeScreen
 import com.example.plantguide.ui.screens.myplants.MyPlantsScreen
 import com.example.plantguide.ui.screens.notification.NotificationScreen
 import com.example.plantguide.ui.screens.plantdetail.PlantDetailScreen
+import com.example.plantguide.ui.screens.plantdetail.components.CameraScreen
 import com.example.plantguide.ui.screens.profile.ProfileScreen
 import com.example.plantguide.ui.theme.PlantGuideTheme
 import com.example.plantguide.ui.screens.settings.SettingsScreen
+import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun MainScreen() {
-
-    var assistantReset by remember { mutableIntStateOf(0) }
+    val assistantMessages = remember {
+        mutableStateListOf<ChatMessage>().apply { addAll(sampleMessages) }
+    }
     val items = listOf(
         NavItem("Ana Sayfa", Screen.HomeScreen.route, R.drawable.ic_home, R.drawable.ic_home),
         NavItem("Bitkilerim", Screen.MyPlantsScreen.route, R.drawable.ic_leaf, R.drawable.ic_leaf),
@@ -66,20 +72,19 @@ fun MainScreen() {
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val isCameraRoute = currentRoute?.startsWith("camera_screen") == true
     val selectedIndex = items.indexOfFirst { it.route == currentRoute }
-
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            CustomBottomBar(
-                items = items,
-                selectedIndex = selectedIndex,
-                onItemClick = { index -> navigateToTab(navController, items[index].route) },
-                onFabClick = {
-                    assistantReset++
-                    navigateToTab(navController, Screen.AssistantScreen.route)
-                }
-            )
+            if (!isCameraRoute) {
+                CustomBottomBar(
+                    items = items,
+                    selectedIndex = selectedIndex,
+                    onItemClick = { index -> navigateToTab(navController, items[index].route) },
+                    onFabClick = { navigateToTab(navController, Screen.AssistantScreen.route) }
+                )
+            }
         }
     ) { innerPadding ->
 
@@ -128,15 +133,22 @@ fun MainScreen() {
                         })
                     }
                 }
-                composable(Screen.AssistantScreen.route) {
+                composable(Screen.AssistantScreen.route) { entry ->
+                    val captured by entry.savedStateHandle
+                        .getStateFlow<String?>(KEY_CAPTURED_IMAGE, null)
+                        .collectAsState()
+
                     AssistantScreen(
                         contentPadding = innerPadding,
+                        messages = assistantMessages,
+                        capturedImagePath = captured,
+                        onCapturedImageConsumed = { entry.savedStateHandle[KEY_CAPTURED_IMAGE] = null },
+                        onOpenCamera = { navController.navigate(Screen.CameraScreen.createRoute()) },
                         onBack = {
                             if (!navController.popBackStack()) {
                                 navigateToTab(navController, Screen.HomeScreen.route)
                             }
-                        },
-                        resetSignal = assistantReset
+                        }
                     )
                 }
                 composable(Screen.CalendarScreen.route) {
@@ -160,13 +172,63 @@ fun MainScreen() {
                         NotificationScreen(onBack = { navController.popBackStack() })
                     }
                 }
-                composable(Screen.PlantDetailScreen.route) { entry ->
+                composable(
+                    route = Screen.PlantDetailScreen.route,
+                    arguments = listOf(navArgument("plantId") { type = NavType.StringType })
+                ) { entry ->
+                    val captured by entry.savedStateHandle
+                        .getStateFlow<String?>(KEY_CAPTURED_IMAGE, null)
+                        .collectAsState()
+
                     Box(screenModifier) {
                         PlantDetailScreen(
                             plantId = entry.arguments?.getString("plantId"),
-                            onBack = {navController.popBackStack()}
+                            capturedImagePath = captured,
+                            onCapturedImageConsumed = { entry.savedStateHandle[KEY_CAPTURED_IMAGE] = null },
+                            onBack = { navController.popBackStack() },
+                            onOpenCamera = { plantName ->
+                                navController.navigate(Screen.CameraScreen.createRoute(plantName))
+                            }
                         )
                     }
+                }
+
+                composable(
+                    route = Screen.CameraScreen.route,
+                    arguments = listOf(
+                        navArgument("plantName") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        }
+                    ),
+                    enterTransition = {
+                        fadeIn(tween(700, easing = FastOutSlowInEasing)) +
+                                scaleIn(tween(700, easing = FastOutSlowInEasing), initialScale = 0.88f)
+                    },
+                    popExitTransition = {
+                        fadeOut(tween(200, easing = FastOutSlowInEasing))
+                    }
+                ) { entry ->
+                    val context = LocalContext.current
+                    val scope = rememberCoroutineScope()
+
+                    fun finishWith(path: String?) {
+                        if (path != null) {
+                            navController.previousBackStackEntry
+                                ?.savedStateHandle?.set(KEY_CAPTURED_IMAGE, path)
+                        }
+                        navController.popBackStack()
+                    }
+
+                    CameraScreen(
+                        plantName = entry.arguments?.getString("plantName"),
+                        onClose = { navController.popBackStack() },
+                        onPhotoTaken = { file -> finishWith(file.absolutePath) },
+                        onImagePicked = { uri ->
+                            scope.launch { finishWith(copyUriToCacheFile(context, uri)) }
+                        }
+                    )
                 }
             }
         }

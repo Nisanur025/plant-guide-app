@@ -1,13 +1,12 @@
 package com.example.plantguide.ui.screens.assistant
 
-
-import android.widget.Toast
-import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,102 +15,71 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import android.Manifest
-import android.app.Activity
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.ui.res.painterResource
-import androidx.core.app.ActivityCompat
 import com.example.plantguide.R
 import com.example.plantguide.ui.components.BotanicalDecoration
 import com.example.plantguide.ui.components.CustomTopBar
-import com.example.plantguide.ui.screens.assistant.components.CameraScreen
 import com.example.plantguide.ui.screens.assistant.components.ChatInputBar
 import com.example.plantguide.ui.screens.assistant.components.MessageBubble
 import com.example.plantguide.ui.theme.HeaderGreen
 import com.example.plantguide.ui.theme.ScreenBackground
 
+
+private const val MAX_IMAGES = 5
 @Composable
 fun AssistantScreen(
+    messages: SnapshotStateList<ChatMessage>,
     contentPadding: PaddingValues = PaddingValues(0.dp),
-    onBack: () -> Unit = {},
-    resetSignal: Int = 0
+    capturedImagePath: String? = null,
+    onCapturedImageConsumed: () -> Unit = {},
+    onOpenCamera: () -> Unit = {},
+    onBack: () -> Unit = {}
 ) {
-    var inputText by remember { mutableStateOf("") }
-
-    val messages = remember {
-        mutableStateListOf<ChatMessage>().apply { addAll(sampleMessages) }
-    }
-
+    var inputText by rememberSaveable { mutableStateOf("") }
+    val pendingImagePaths = rememberSaveable(
+        saver = listSaver(
+            save = { it.toList() },
+            restore = { it.toMutableStateList() }
+        )
+    ) { mutableStateListOf<String>() }
     val listState = rememberLazyListState()
 
     LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) {
-            listState.animateScrollToItem(messages.lastIndex)
+        if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
+    }
+
+    LaunchedEffect(capturedImagePath) {
+        if (capturedImagePath != null) {
+            if (capturedImagePath !in pendingImagePaths && pendingImagePaths.size < MAX_IMAGES) {
+                pendingImagePaths.add(capturedImagePath)
+            }
+            onCapturedImageConsumed()
         }
     }
-    // Kamera
-    var showCamera by remember { mutableStateOf(false) }
-    LaunchedEffect(resetSignal) { showCamera = false }
-    var pendingImagePath by rememberSaveable { mutableStateOf<String?>(null) }
-    val context = LocalContext.current
 
-    if (showCamera) {
-        BackHandler { showCamera = false }
-        Box(Modifier.fillMaxSize().padding(contentPadding)) {
-            CameraScreen(
-                onPhotoTaken = { file ->
-                    pendingImagePath = file.absolutePath
-                    showCamera = false
-                },
-                onPermissionDenied = {
-                    showCamera = false
-                    val activity = context as? Activity
-                    val canAskAgain = activity != null &&
-                            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
-
-                    if (canAskAgain) {
-                        Toast.makeText(context, "Fotoğraf çekmek için kamera izni gerekli", Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(context, "Kamera iznini ayarlardan açabilirsin", Toast.LENGTH_LONG).show()
-                        context.startActivity(
-                            Intent(
-                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                Uri.fromParts("package", context.packageName, null)
-                            )
-                        )
-                    }
-                }
-            )
-        }
-        return
-    }
-    Box(modifier = Modifier.fillMaxSize()
-        .background(ScreenBackground)) {
-        // Sağ Alt
+    Box(Modifier.fillMaxSize().background(ScreenBackground)) {
         BotanicalDecoration(
             imageRes = R.drawable.leaf_11,
             modifier = Modifier
@@ -120,7 +88,6 @@ fun AssistantScreen(
                 .height(150.dp)
                 .rotate(-20f)
         )
-        // Sol alt
         BotanicalDecoration(
             imageRes = R.drawable.leaf_14,
             modifier = Modifier
@@ -128,7 +95,6 @@ fun AssistantScreen(
                 .offset(x = (-9).dp, y = (-90).dp)
                 .height(150.dp)
         )
-        // Sağ orta
         BotanicalDecoration(
             imageRes = R.drawable.leaf_13,
             modifier = Modifier
@@ -144,7 +110,6 @@ fun AssistantScreen(
                 .height(150.dp)
                 .rotate(-30f)
         )
-        // Sol orta
         BotanicalDecoration(
             imageRes = R.drawable.leaf_15,
             modifier = Modifier
@@ -160,7 +125,6 @@ fun AssistantScreen(
                 .height(150.dp)
                 .rotate(-190f)
         )
-        // yuvarlak şekil Sağ
         BotanicalDecoration(
             imageRes = R.drawable.shape_5,
             modifier = Modifier
@@ -168,7 +132,6 @@ fun AssistantScreen(
                 .offset(x = 80.dp, y = (-50).dp)
                 .height(130.dp)
         )
-        // üst sağ
         BotanicalDecoration(
             imageRes = R.drawable.leaf_16,
             modifier = Modifier
@@ -183,6 +146,7 @@ fun AssistantScreen(
                 .offset(x = 0.dp, y = 70.dp)
                 .height(130.dp)
         )
+
         val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
         val bottomPadding = maxOf(contentPadding.calculateBottomPadding(), imeBottom)
 
@@ -214,6 +178,7 @@ fun AssistantScreen(
                     }
                 }
             )
+
             LazyColumn(
                 state = listState,
                 modifier = Modifier
@@ -230,23 +195,48 @@ fun AssistantScreen(
             ChatInputBar(
                 text = inputText,
                 onTextChange = { inputText = it },
-                pendingImagePath = pendingImagePath,
-                onRemoveImage = { pendingImagePath = null },
+                pendingImagePaths = pendingImagePaths,
+                onRemoveImage = { path -> pendingImagePaths.remove(path) },
                 onSend = {
-                    if (inputText.isNotBlank() || pendingImagePath != null) {
-                        messages.add(
-                            ChatMessage(
-                                id = System.currentTimeMillis(),
-                                sender = Sender.User,
-                                text = inputText.trim(),
-                                imagePath = pendingImagePath
+                    if (inputText.isNotBlank() || pendingImagePaths.isNotEmpty()) {
+                        val now = System.currentTimeMillis()
+                        val text = inputText.trim()
+                        val paths = pendingImagePaths.toList()
+
+                        if (paths.isEmpty()) {
+                            // sadece yazı
+                            messages.add(
+                                ChatMessage(id = now, sender = Sender.User, text = text)
                             )
-                        )
+                        } else {
+                            // her fotoğraf ayrı mesaj
+                            paths.forEachIndexed { index, path ->
+                                messages.add(
+                                    ChatMessage(
+                                        id = now + index,
+                                        sender = Sender.User,
+                                        text = "",
+                                        imagePaths = listOf(path)
+                                    )
+                                )
+                            }
+                            // yazı varsa son fotoğraftan sonra ayrı mesaj olarak gelsin
+                            if (text.isNotEmpty()) {
+                                messages.add(
+                                    ChatMessage(
+                                        id = now + paths.size,
+                                        sender = Sender.User,
+                                        text = text
+                                    )
+                                )
+                            }
+                        }
+
                         inputText = ""
-                        pendingImagePath = null
+                        pendingImagePaths.clear()
                     }
                 },
-                onCameraClick = { showCamera = true },
+                onCameraClick = onOpenCamera,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp)
@@ -258,5 +248,5 @@ fun AssistantScreen(
 @Preview
 @Composable
 fun SimpleComposablePreview() {
-    AssistantScreen()
+    AssistantScreen(messages = remember { mutableStateListOf() })
 }

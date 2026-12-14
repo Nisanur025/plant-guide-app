@@ -1,11 +1,23 @@
 package com.example.plantguide.ui.screens.plantdetail
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -33,20 +45,31 @@ import com.example.plantguide.ui.theme.CreamBg
 @Composable
 fun PlantDetailScreen(
     plantId: String?,
-    onBack: () -> Unit = {}
+    capturedImagePath: String? = null,
+    onCapturedImageConsumed: () -> Unit = {},
+    onBack: () -> Unit = {},
+    onOpenCamera: (String) -> Unit = {},
+    onOpenGallery: (String) -> Unit = {},
+    onSeeAllReminders: (String) -> Unit = {}
 ) {
-    // Kimliği eşleşen bitkiyi bul, yoksa ilkini göster
     val plant = fakePlantDetails.find { it.id == plantId } ?: fakePlantDetails.first()
-    // Seçili sekme: 0 Gözlem, 1 Rehber, 2 Geçmiş
+
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var activeRoutineId by rememberSaveable { mutableIntStateOf(1) }
     var showSheet by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(capturedImagePath) {
+        if (capturedImagePath != null) {
+            // TODO: çekilen/seçilen fotoğrafı işle (analiz vb.)
+            onCapturedImageConsumed()
+        }
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(CreamBg)
     ) {
-        Column(Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
             CustomTopBar(
                 title = "Bitki Detayı",
                 subtitle = "Her gün biraz daha yeşil",
@@ -55,7 +78,6 @@ fun PlantDetailScreen(
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
 
-            // Başlığın altındaki her şey kayar
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -63,7 +85,6 @@ fun PlantDetailScreen(
                     .padding(bottom = 48.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-
                 Box {
                     WaveDecoration(
                         modifier = Modifier
@@ -88,6 +109,7 @@ fun PlantDetailScreen(
                         imageRes = plant.imageRes
                     )
                 }
+
                 PlantDetailTabs(selected = tab, onSelect = { tab = it })
 
                 when (tab) {
@@ -102,23 +124,35 @@ fun PlantDetailScreen(
                                     .rotate(-9f)
                             )
                             PhotoAnalysisCard(
-                                plant.analysis,
+                                analysis = plant.analysis,
                                 onGalleryClick = {},
-                                onCameraClick = {}
+                                onCameraClick = { onOpenCamera(plant.name) }
                             )
                         }
-                        ReminderCard(plant.reminder, onSeeAllClick = {}, addReminderClick = {showSheet = true})
+                        ReminderCard(
+                            reminder = plant.reminder,
+                            onSeeAllClick = { onSeeAllReminders(plant.id) },
+                            addReminderClick = { showSheet = true }
+                        )
                         QuoteBanner(plant.bannerRes)
                     }
-                    1-> {
-                        GuideTab(plant.name, fakeGuide, activeRoutineId, onApplyRoutine = { activeRoutineId = it })
+
+                    1 -> {
+                        GuideTab(
+                            plantName = plant.name,
+                            guide = fakeGuide,
+                            activeRoutineId = activeRoutineId,
+                            onApplyRoutine = { activeRoutineId = it }
+                        )
                     }
-                    else ->{
+
+                    else -> {
                         CareTab(plantId = plant.id)
                     }
                 }
             }
         }
+
         if (showSheet) {
             BottomSheetAddReminder(
                 plantName = plant.name,
@@ -128,7 +162,6 @@ fun PlantDetailScreen(
         }
     }
 }
-
 
 @Preview
 @Composable
