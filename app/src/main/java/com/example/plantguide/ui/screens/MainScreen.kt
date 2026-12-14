@@ -78,7 +78,6 @@ fun MainScreen() {
     val currentRoute = backStackEntry?.destination?.route
     val isCameraRoute = currentRoute?.startsWith("camera_screen") == true
 
-    // Kameradan fotoğraf çekilip çıkıldığında hedef ekrana dönülürken bottom bar'ı anında gizle
     var pendingPhotoAfterCamera by remember { mutableStateOf(false) }
     var isDetailProcessing by remember { mutableStateOf(false) }
 
@@ -98,16 +97,21 @@ fun MainScreen() {
         ?.getStateFlow<String?>(KEY_CAPTURED_IMAGE, null)
         ?.collectAsState()) ?: remember { mutableStateOf(null) }
 
-    if (currentEntryCapturedImage != null && currentRoute == Screen.PlantDetailScreen.route) {
+    if (currentEntryCapturedImage != null) {
         pendingPhotoAfterCamera = false
     }
+
+    val isAssistantWithPendingPhoto =
+        currentRoute == Screen.AssistantScreen.route && currentEntryCapturedImage != null
 
     val hideBottomBar = isCameraRoute ||
             isDetailProcessing ||
             pendingPhotoAfterCamera ||
+            isAssistantWithPendingPhoto ||
             (currentRoute == Screen.PlantDetailScreen.route && currentEntryCapturedImage != null)
 
-    val selectedIndex = items.indexOfFirst { it.route == currentRoute }
+    val activeTabRoute = resolveActiveTabRoute(currentRoute)
+    val selectedIndex = items.indexOfFirst { it.route == activeTabRoute }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -175,9 +179,13 @@ fun MainScreen() {
                         contentPadding = innerPadding,
                         messages = assistantMessages,
                         capturedImagePath = captured,
-                        onCapturedImageConsumed = { entry.savedStateHandle[KEY_CAPTURED_IMAGE] = null },
+                        onCapturedImageConsumed = {
+                            entry.savedStateHandle[KEY_CAPTURED_IMAGE] = null
+                            pendingPhotoAfterCamera = false
+                        },
                         onOpenCamera = { navController.navigate(Screen.CameraScreen.createRoute()) },
                         onBack = {
+                            pendingPhotoAfterCamera = false
                             if (!navController.popBackStack()) {
                                 navigateToTab(navController, Screen.HomeScreen.route)
                             }
@@ -230,7 +238,11 @@ fun MainScreen() {
                                 pendingPhotoAfterCamera = false
                             },
                             onProcessingChanged = { processing -> isDetailProcessing = processing },
-                            onBack = { navController.popBackStack() },
+                            onBack = {
+                                pendingPhotoAfterCamera = false
+                                isDetailProcessing = false
+                                navController.popBackStack()
+                            },
                             onOpenCamera = { plantName ->
                                 navController.navigate(Screen.CameraScreen.createRoute(plantName))
                             }
@@ -263,13 +275,18 @@ fun MainScreen() {
                             pendingPhotoAfterCamera = true
                             navController.previousBackStackEntry
                                 ?.savedStateHandle?.set(KEY_CAPTURED_IMAGE, path)
+                        } else {
+                            pendingPhotoAfterCamera = false
                         }
                         navController.popBackStack()
                     }
 
                     CameraScreen(
                         plantName = entry.arguments?.getString("plantName"),
-                        onClose = { navController.popBackStack() },
+                        onClose = {
+                            pendingPhotoAfterCamera = false
+                            navController.popBackStack()
+                        },
                         onPhotoTaken = { file -> finishWith(file.absolutePath) },
                         onImagePicked = { uri ->
                             scope.launch { finishWith(copyUriToCacheFile(context, uri)) }
@@ -278,6 +295,23 @@ fun MainScreen() {
                 }
             }
         }
+    }
+}
+
+private fun resolveActiveTabRoute(currentRoute: String?): String? {
+    return when (currentRoute) {
+        Screen.HomeScreen.route,
+        Screen.NotificationScreen.route -> Screen.HomeScreen.route
+
+        Screen.MyPlantsScreen.route,
+        Screen.PlantDetailScreen.route -> Screen.MyPlantsScreen.route
+
+        Screen.CalendarScreen.route -> Screen.CalendarScreen.route
+
+        Screen.ProfileScreen.route,
+        Screen.SettingsScreen.route -> Screen.ProfileScreen.route
+
+        else -> currentRoute
     }
 }
 
