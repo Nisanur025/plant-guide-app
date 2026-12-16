@@ -63,7 +63,8 @@ fun PlantDetailScreen(
     onBack: () -> Unit = {},
     onOpenCamera: (String) -> Unit = {},
     onOpenGallery: (String) -> Unit = {},
-    onSeeAllReminders: (String) -> Unit = {}
+    onSeeAllReminders: (String) -> Unit = {},
+    onSeeAllPhotoAnalysis: (String) -> Unit = {}
 ) {
     val plant = fakePlantDetails.find { it.id == plantId } ?: fakePlantDetails.first()
 
@@ -229,6 +230,7 @@ fun PlantDetailScreen(
                             )
                             PhotoAnalysisCard(
                                 analysis = plant.analysis,
+                                onSeeAllClick = { onSeeAllPhotoAnalysis(plant.id) },
                                 onGalleryClick = {},
                                 onCameraClick = { onOpenCamera(plant.name) }
                             )

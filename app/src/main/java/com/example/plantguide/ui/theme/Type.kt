@@ -55,7 +55,7 @@ val appTypography = Typography(
     labelMedium = TextStyle(
         fontFamily = PoppinsFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 12.sp
+        fontSize = 14.sp
     ),
     headlineMedium = TextStyle(
         fontFamily = PoppinsFamily,
@@ -66,7 +66,7 @@ val appTypography = Typography(
     labelLarge = TextStyle(
         fontFamily = LoraFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 14.sp,
+        fontSize = 16.sp,
         lineHeight = 20.sp
     ),
     labelSmall = TextStyle(fontFamily = PoppinsFamily, fontSize = 12.sp, lineHeight = 16.sp)

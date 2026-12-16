@@ -47,6 +47,7 @@ import com.example.plantguide.ui.screens.calendar.CalendarScreen
 import com.example.plantguide.ui.screens.home.HomeScreen
 import com.example.plantguide.ui.screens.myplants.MyPlantsScreen
 import com.example.plantguide.ui.screens.notification.NotificationScreen
+import com.example.plantguide.ui.screens.photoanalysis.PhotoAnalysisDetailScreen
 import com.example.plantguide.ui.screens.plantdetail.PlantDetailScreen
 import com.example.plantguide.ui.screens.plantdetail.components.CameraScreen
 import com.example.plantguide.ui.screens.profile.ProfileScreen
@@ -245,6 +246,9 @@ fun MainScreen() {
                             },
                             onOpenCamera = { plantName ->
                                 navController.navigate(Screen.CameraScreen.createRoute(plantName))
+                            },
+                            onSeeAllPhotoAnalysis = {
+                                navController.navigate(Screen.PhotoAnalysisDetailScreen.route)
                             }
                         )
                     }
@@ -293,6 +297,13 @@ fun MainScreen() {
                         }
                     )
                 }
+                composable(Screen.PhotoAnalysisDetailScreen.route) {
+                    Box(screenModifier) {
+                        PhotoAnalysisDetailScreen(
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
+                }
             }
         }
     }
@@ -304,7 +315,8 @@ private fun resolveActiveTabRoute(currentRoute: String?): String? {
         Screen.NotificationScreen.route -> Screen.HomeScreen.route
 
         Screen.MyPlantsScreen.route,
-        Screen.PlantDetailScreen.route -> Screen.MyPlantsScreen.route
+        Screen.PlantDetailScreen.route,
+        Screen.PhotoAnalysisDetailScreen.route -> Screen.MyPlantsScreen.route
 
         Screen.CalendarScreen.route -> Screen.CalendarScreen.route
 

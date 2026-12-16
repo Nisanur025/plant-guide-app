@@ -18,4 +18,5 @@ sealed class Screen(val route:String) {
             if (plantName.isNullOrBlank()) "camera_screen"
             else "camera_screen?plantName=${Uri.encode(plantName)}"
     }
+    object PhotoAnalysisDetailScreen : Screen("photo_analysis_detail")
 }

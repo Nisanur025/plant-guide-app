@@ -94,10 +94,16 @@ fun SectionCard(
 @Composable
 fun PhotoAnalysisCard(
     analysis: PhotoAnalysis,
+    onSeeAllClick: () -> Unit,
     onGalleryClick: () -> Unit,
     onCameraClick: () -> Unit
 ) {
-    SectionCard(R.drawable.ic_camera, "Son Fotoğraf Analizi", "Tümünü Gör >") {
+    SectionCard(
+        R.drawable.ic_camera,
+        "Son Fotoğraf Analizi",
+        "Tümünü Gör >",
+        onActionClick = onSeeAllClick
+    ) {
         Row {
             Image(
                 painter = painterResource(analysis.photoRes),
