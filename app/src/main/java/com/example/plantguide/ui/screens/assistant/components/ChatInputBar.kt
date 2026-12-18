@@ -19,6 +19,8 @@ import com.example.plantguide.R
 import com.example.plantguide.ui.theme.GreenPrimary
 import com.example.plantguide.ui.theme.TextDark
 import java.io.File
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 
 @Composable
 fun ChatInputBar(
@@ -27,8 +29,8 @@ fun ChatInputBar(
     onSend: () -> Unit,
     onCameraClick: () -> Unit,
     modifier: Modifier = Modifier,
-    pendingImagePath: String? = null,
-    onRemoveImage: () -> Unit = {}
+    pendingImagePaths: List<String> = emptyList(),
+    onRemoveImage: (String) -> Unit = {}
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -37,31 +39,38 @@ fun ChatInputBar(
         shadowElevation = 4.dp
     ) {
         Column {
-            // bekleyen fotoğraf
-            if (pendingImagePath != null) {
-                Box(Modifier.padding(start = 16.dp, top = 12.dp)) {
-                    AsyncImage(
-                        model = File(pendingImagePath),
-                        contentDescription = "Eklenecek fotoğraf",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(80.dp).clip(RoundedCornerShape(12.dp))
-                    )
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(4.dp)
-                            .size(20.dp)
-                            .clip(CircleShape)
-                            .background(Color.Black.copy(alpha = 0.5f))
-                            .clickable(onClick = onRemoveImage),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_close),
-                            contentDescription = "Fotoğrafı kaldır",
-                            tint = Color.White,
-                            modifier = Modifier.size(12.dp)
-                        )
+            // bekleyen fotoğraflar
+            if (pendingImagePaths.isNotEmpty()) {
+                LazyRow(
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(pendingImagePaths, key = { it }) { path ->
+                        Box {
+                            AsyncImage(
+                                model = File(path),
+                                contentDescription = "Eklenecek fotoğraf",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(80.dp).clip(RoundedCornerShape(12.dp))
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(4.dp)
+                                    .size(20.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.Black.copy(alpha = 0.5f))
+                                    .clickable { onRemoveImage(path) },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_close),
+                                    contentDescription = "Fotoğrafı kaldır",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -97,12 +106,12 @@ fun ChatInputBar(
 
                 FilledIconButton(
                     onClick = onSend,
-                    enabled = text.isNotBlank() || pendingImagePath != null,
+                    enabled = text.isNotBlank() || pendingImagePaths.isNotEmpty(),
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = GreenPrimary,
                         contentColor = Color.White
                     )
-                ) {
+                ){
                     Icon(
                         painter = painterResource(R.drawable.ic_send),
                         contentDescription = "Gönder"

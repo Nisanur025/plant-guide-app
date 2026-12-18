@@ -1,21 +1,15 @@
 package com.example.plantguide.ui.screens.notification
 
-import android.widget.Space
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,6 +26,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.plantguide.ui.components.BotanicalDecoration
+import com.example.plantguide.ui.components.CustomTopBar
 import com.example.plantguide.ui.screens.notification.components.NotificationGroup
 import com.example.plantguide.ui.screens.notification.components.NotificationViewModel
 import com.example.plantguide.ui.theme.DarkGreen
@@ -71,32 +66,14 @@ fun NotificationScreen(
         ) {
             val groups by viewModel.groups.collectAsState()
 
-            // üst Bar
-            Box(modifier = Modifier.padding(horizontal = 20.dp)) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_chevron_right),
-                        contentDescription = "Geri",
-                        tint = DarkGreen,
-                        modifier = Modifier
-                            .size(28.dp)
-                            .rotate(180f)
-                            .clickable { onBack() }
-                    )
-                    Text(
-                        text = "Bildirimler",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = DarkGreen,
-                        modifier = Modifier.padding(start = 12.dp)
-                    )
-                }
-            }
+
+            CustomTopBar(
+                title = "Bildirimler",
+                leftPainter = painterResource(R.drawable.ic_chevron_left),
+                onLeftIconClick = onBack,
+                showHandDraw = true,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
             Spacer(Modifier.height(12.dp))
             TextButton(
                 onClick = { viewModel.markAllAsRead() },

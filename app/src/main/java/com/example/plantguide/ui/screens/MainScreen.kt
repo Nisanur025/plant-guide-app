@@ -2,42 +2,65 @@ package com.example.plantguide.ui.screens
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.plantguide.R
 import com.example.plantguide.model.NavItem
 import com.example.plantguide.navigation.Screen
 import com.example.plantguide.ui.components.CustomBottomBar
 import com.example.plantguide.ui.screens.assistant.AssistantScreen
+import com.example.plantguide.ui.screens.assistant.ChatMessage
+import com.example.plantguide.ui.screens.assistant.components.KEY_CAPTURED_IMAGE
+import com.example.plantguide.ui.screens.assistant.components.copyUriToCacheFile
+import com.example.plantguide.ui.screens.assistant.sampleMessages
 import com.example.plantguide.ui.screens.calendar.CalendarScreen
 import com.example.plantguide.ui.screens.home.HomeScreen
 import com.example.plantguide.ui.screens.myplants.MyPlantsScreen
 import com.example.plantguide.ui.screens.notification.NotificationScreen
+import com.example.plantguide.ui.screens.photoanalysis.PhotoAnalysisDetailScreen
+import com.example.plantguide.ui.screens.plantdetail.PlantDetailScreen
+import com.example.plantguide.ui.screens.plantdetail.components.CameraScreen
 import com.example.plantguide.ui.screens.profile.ProfileScreen
-import com.example.plantguide.ui.theme.PlantGuideTheme
 import com.example.plantguide.ui.screens.settings.SettingsScreen
+import com.example.plantguide.ui.theme.PlantGuideTheme
+import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun MainScreen() {
-
-    var assistantReset by remember { mutableIntStateOf(0) }
+    val assistantMessages = remember {
+        mutableStateListOf<ChatMessage>().apply { addAll(sampleMessages) }
+    }
     val items = listOf(
         NavItem("Ana Sayfa", Screen.HomeScreen.route, R.drawable.ic_home, R.drawable.ic_home),
         NavItem("Bitkilerim", Screen.MyPlantsScreen.route, R.drawable.ic_leaf, R.drawable.ic_leaf),
@@ -54,77 +77,262 @@ fun MainScreen() {
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val selectedIndex = items.indexOfFirst { it.route == currentRoute }
+    val isCameraRoute = currentRoute?.startsWith("camera_screen") == true
+
+    var pendingPhotoAfterCamera by remember { mutableStateOf(false) }
+    var isDetailProcessing by remember { mutableStateOf(false) }
+
+    DisposableEffect(navController) {
+        val listener = NavController.OnDestinationChangedListener { _, destination: NavDestination, _ ->
+            if (destination.route?.startsWith("camera_screen") == true) {
+                pendingPhotoAfterCamera = false
+            }
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose {
+            navController.removeOnDestinationChangedListener(listener)
+        }
+    }
+
+    val currentEntryCapturedImage by (backStackEntry?.savedStateHandle
+        ?.getStateFlow<String?>(KEY_CAPTURED_IMAGE, null)
+        ?.collectAsState()) ?: remember { mutableStateOf(null) }
+
+    if (currentEntryCapturedImage != null) {
+        pendingPhotoAfterCamera = false
+    }
+
+    val isAssistantWithPendingPhoto =
+        currentRoute == Screen.AssistantScreen.route && currentEntryCapturedImage != null
+
+    val hideBottomBar = isCameraRoute ||
+            isDetailProcessing ||
+            pendingPhotoAfterCamera ||
+            isAssistantWithPendingPhoto ||
+            (currentRoute == Screen.PlantDetailScreen.route && currentEntryCapturedImage != null)
+
+    val activeTabRoute = resolveActiveTabRoute(currentRoute)
+    val selectedIndex = items.indexOfFirst { it.route == activeTabRoute }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            CustomBottomBar(
-                items = items,
-                selectedIndex = selectedIndex,
-                onItemClick = { index -> navigateToTab(navController, items[index].route) },
-                onFabClick = {
-                    assistantReset++
-                    navigateToTab(navController, Screen.AssistantScreen.route)
-                }
-            )
+            if (!hideBottomBar) {
+                CustomBottomBar(
+                    items = items,
+                    selectedIndex = selectedIndex,
+                    onItemClick = { index -> navigateToTab(navController, items[index].route) },
+                    onFabClick = { navigateToTab(navController, Screen.AssistantScreen.route) }
+                )
+            }
         }
     ) { innerPadding ->
 
         val fabOverhang = 32.dp
-        val isAssistant = currentRoute == Screen.AssistantScreen.route
+        val screenModifier = Modifier
+            .fillMaxSize()
+            .padding(
+                top = innerPadding.calculateTopPadding(),
+                bottom = (innerPadding.calculateBottomPadding() - fabOverhang)
+                    .coerceAtLeast(0.dp)
+            )
 
-        val navHostPadding =
-            if (isAssistant) {
-                PaddingValues(0.dp) // Asistan ekranı tüm alanı kaplasın
-            } else {
-                PaddingValues(
-                    top = innerPadding.calculateTopPadding(),
-                    bottom = (innerPadding.calculateBottomPadding() - fabOverhang)
-                        .coerceAtLeast(0.dp)
-                )
-            }
         Box(modifier = Modifier.fillMaxSize()) {
             NavHost(
                 navController = navController,
                 startDestination = Screen.HomeScreen.route,
-                modifier = Modifier.padding(navHostPadding)
-            ) {
-
-                composable(Screen.HomeScreen.route) {
-                    HomeScreen(
-                        onNotificationClick = { navController.navigate(Screen.NotificationScreen.route) }
-                    )
+                modifier = Modifier.fillMaxSize(),
+                enterTransition = {
+                    fadeIn(tween(700, easing = FastOutSlowInEasing)) +
+                            scaleIn(tween(700, easing = FastOutSlowInEasing), initialScale = 0.88f)
+                },
+                exitTransition = {
+                    fadeOut(tween(500, easing = FastOutSlowInEasing))
+                },
+                popEnterTransition = {
+                    fadeIn(tween(700, easing = FastOutSlowInEasing)) +
+                            scaleIn(tween(700, easing = FastOutSlowInEasing), initialScale = 0.88f)
+                },
+                popExitTransition = {
+                    fadeOut(tween(500, easing = FastOutSlowInEasing))
                 }
-                composable(Screen.MyPlantsScreen.route) { MyPlantsScreen() }
-                composable(Screen.AssistantScreen.route) {
+            ) {
+                composable(Screen.HomeScreen.route) {
+                    Box(screenModifier) {
+                        HomeScreen(
+                            onNotificationClick = { navController.navigate(Screen.NotificationScreen.route) }
+                        )
+                    }
+                }
+                composable(Screen.MyPlantsScreen.route) {
+                    Box(screenModifier) {
+                        MyPlantsScreen(onPlantClick = { id ->
+                            navController.navigate(Screen.PlantDetailScreen.createRoute(id))
+                        })
+                    }
+                }
+                composable(Screen.AssistantScreen.route) { entry ->
+                    val captured by entry.savedStateHandle
+                        .getStateFlow<String?>(KEY_CAPTURED_IMAGE, null)
+                        .collectAsState()
+
                     AssistantScreen(
                         contentPadding = innerPadding,
+                        messages = assistantMessages,
+                        capturedImagePath = captured,
+                        onCapturedImageConsumed = {
+                            entry.savedStateHandle[KEY_CAPTURED_IMAGE] = null
+                            pendingPhotoAfterCamera = false
+                        },
+                        onOpenCamera = { navController.navigate(Screen.CameraScreen.createRoute()) },
                         onBack = {
+                            pendingPhotoAfterCamera = false
                             if (!navController.popBackStack()) {
                                 navigateToTab(navController, Screen.HomeScreen.route)
                             }
-                        },
-                        resetSignal = assistantReset
+                        }
                     )
                 }
-                composable(Screen.CalendarScreen.route) { CalendarScreen() }
+                composable(Screen.CalendarScreen.route) {
+                    Box(screenModifier) { CalendarScreen() }
+                }
                 composable(Screen.ProfileScreen.route) {
-                    ProfileScreen(
-                        onAssistantClick = { navigateToTab(navController, Screen.AssistantScreen.route) },
-                        onSettingsClick = { navController.navigate(Screen.SettingsScreen.route) }
-                    )
+                    Box(screenModifier) {
+                        ProfileScreen(
+                            onAssistantClick = { navigateToTab(navController, Screen.AssistantScreen.route) },
+                            onSettingsClick = { navController.navigate(Screen.SettingsScreen.route) }
+                        )
+                    }
                 }
                 composable(Screen.SettingsScreen.route) {
-                    SettingsScreen(onBack = { navController.popBackStack() })
+                    Box(screenModifier) {
+                        SettingsScreen(onBack = { navController.popBackStack() })
+                    }
                 }
-                composable(Screen.NotificationScreen.route){
-                    NotificationScreen(onBack = {navController.popBackStack()})
+                composable(Screen.NotificationScreen.route) {
+                    Box(screenModifier) {
+                        NotificationScreen(onBack = { navController.popBackStack() })
+                    }
+                }
+                composable(
+                    route = Screen.PlantDetailScreen.route,
+                    arguments = listOf(navArgument("plantId") { type = NavType.StringType })
+                ) { entry ->
+                    val captured by entry.savedStateHandle
+                        .getStateFlow<String?>(KEY_CAPTURED_IMAGE, null)
+                        .collectAsState()
+
+                    val isDetailFullScreen = isDetailProcessing || captured != null || pendingPhotoAfterCamera
+
+                    Box(
+                        modifier = if (isDetailFullScreen) {
+                            Modifier.fillMaxSize()
+                        } else {
+                            screenModifier
+                        }
+                    ) {
+                        PlantDetailScreen(
+                            plantId = entry.arguments?.getString("plantId"),
+                            capturedImagePath = captured,
+                            onCapturedImageConsumed = {
+                                entry.savedStateHandle[KEY_CAPTURED_IMAGE] = null
+                                pendingPhotoAfterCamera = false
+                            },
+                            onProcessingChanged = { processing -> isDetailProcessing = processing },
+                            onBack = {
+                                pendingPhotoAfterCamera = false
+                                isDetailProcessing = false
+                                navController.popBackStack()
+                            },
+                            onOpenCamera = { plantName ->
+                                navController.navigate(Screen.CameraScreen.createRoute(plantName))
+                            },
+                            onSeeAllPhotoAnalysis = {
+                                navController.navigate(Screen.PhotoAnalysisDetailScreen.route)
+                            }
+                        )
+                    }
                 }
 
+                composable(
+                    route = Screen.CameraScreen.route,
+                    arguments = listOf(
+                        navArgument("plantName") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        }
+                    ),
+                    enterTransition = {
+                        fadeIn(tween(700, easing = FastOutSlowInEasing)) +
+                                scaleIn(tween(700, easing = FastOutSlowInEasing), initialScale = 0.88f)
+                    },
+                    popExitTransition = {
+                        fadeOut(tween(500, easing = FastOutSlowInEasing))
+                    }
+                ) { entry ->
+                    val context = LocalContext.current
+                    val scope = rememberCoroutineScope()
+
+                    fun finishWith(path: String?) {
+                        if (path != null) {
+                            pendingPhotoAfterCamera = true
+                            navController.previousBackStackEntry
+                                ?.savedStateHandle?.set(KEY_CAPTURED_IMAGE, path)
+                        } else {
+                            pendingPhotoAfterCamera = false
+                        }
+                        navController.popBackStack()
+                    }
+
+                    CameraScreen(
+                        plantName = entry.arguments?.getString("plantName"),
+                        onClose = {
+                            pendingPhotoAfterCamera = false
+                            navController.popBackStack()
+                        },
+                        onPhotoTaken = { file -> finishWith(file.absolutePath) },
+                        onImagePicked = { uri ->
+                            scope.launch { finishWith(copyUriToCacheFile(context, uri)) }
+                        }
+                    )
+                }
+                composable(Screen.PhotoAnalysisDetailScreen.route) {
+                    Box(screenModifier) {
+                        PhotoAnalysisDetailScreen(
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
+                }
             }
         }
     }
+}
+
+private fun resolveActiveTabRoute(currentRoute: String?): String? {
+    return when (currentRoute) {
+        Screen.HomeScreen.route,
+        Screen.NotificationScreen.route -> Screen.HomeScreen.route
+
+        Screen.MyPlantsScreen.route,
+        Screen.PlantDetailScreen.route,
+        Screen.PhotoAnalysisDetailScreen.route -> Screen.MyPlantsScreen.route
+
+        Screen.CalendarScreen.route -> Screen.CalendarScreen.route
+
+        Screen.ProfileScreen.route,
+        Screen.SettingsScreen.route -> Screen.ProfileScreen.route
+
+        else -> currentRoute
+    }
+}
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.direction(
+    tabs: List<String>
+): Int {
+    val from = tabs.indexOf(initialState.destination.route)
+    val to = tabs.indexOf(targetState.destination.route)
+    return if (from >= 0 && to >= 0 && to < from) -1 else 1
 }
 
 private fun navigateToTab(navController: NavController, route: String) {

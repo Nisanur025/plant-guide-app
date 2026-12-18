@@ -1,4 +1,3 @@
-
 package com.example.plantguide.ui.screens.calendar
 
 import android.os.Build
@@ -11,9 +10,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,29 +24,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-
 import com.example.plantguide.R
 import com.example.plantguide.ui.components.BotanicalDecoration
-import com.example.plantguide.ui.screens.calendar.components.ViewModeToggle
+import com.example.plantguide.ui.components.CustomTopBar
+import com.example.plantguide.ui.screens.calendar.components.AddTaskSheet
 import com.example.plantguide.ui.screens.calendar.components.CalendarHeader
 import com.example.plantguide.ui.screens.calendar.components.CalendarMode
-import com.example.plantguide.ui.screens.calendar.components.CalendarTopBar
 import com.example.plantguide.ui.screens.calendar.components.GardenTask
 import com.example.plantguide.ui.screens.calendar.components.Legend
 import com.example.plantguide.ui.screens.calendar.components.MonthGrid
-import com.example.plantguide.ui.screens.calendar.components.UpcomingHeader
-import com.example.plantguide.ui.screens.calendar.components.UpcomingRow
+import com.example.plantguide.ui.screens.calendar.components.MonthYearPickerDialog
+import com.example.plantguide.ui.screens.calendar.components.PlantNotesCard
+import com.example.plantguide.ui.screens.calendar.components.ViewModeToggle
+import com.example.plantguide.ui.screens.calendar.components.WeekPickerDialog
 import com.example.plantguide.ui.screens.calendar.components.dayList
 import com.example.plantguide.ui.screens.calendar.components.headerTitle
 import com.example.plantguide.ui.screens.calendar.components.sampleTasks
 import com.example.plantguide.ui.screens.calendar.components.todayList
-import com.example.plantguide.ui.screens.calendar.components.upcoming
 import com.example.plantguide.ui.screens.calendar.components.weekList
 import com.example.plantguide.ui.screens.calendar.components.weekStartOf
 import com.example.plantguide.ui.theme.CreamBg
-
+import com.example.plantguide.ui.theme.EventType
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -66,6 +69,8 @@ fun CalendarScreen() {
     var mode by remember {
         mutableStateOf(CalendarMode.AY)
     }
+    var showPicker by remember { mutableStateOf(false) }
+    var showAddTask by remember { mutableStateOf(false) }
 
     // Görevler tek kaynak: noktalar bundan türetiliyor
     val today = LocalDate.of(2026, 11, 18)
@@ -75,8 +80,6 @@ fun CalendarScreen() {
             addAll(sampleTasks())
         }
     }
-
-    val upcomingTasks = tasks.upcoming(today)
 
     val events = tasks
         .groupBy({ it.date }, { it.type })
@@ -172,11 +175,13 @@ fun CalendarScreen() {
 
                 // SABİT ÜST ALAN
                 Box(
-                    modifier = Modifier.padding(
-                        horizontal = 20.dp,
-                    )
+                    modifier = Modifier.padding(horizontal = 20.dp)
                 ) {
-                    CalendarTopBar()
+                    CustomTopBar(
+                        title = "Takvim",
+                        subtitle = "Doğru zamanda, doğru bakım",
+                        showHandDraw = true
+                    )
                 }
 
                 // KAYDIRILABİLİR ALAN
@@ -194,12 +199,10 @@ fun CalendarScreen() {
 
                         CalendarHeader(
                             title = headerTitle(mode, month, selected),
-                            showDropdown = mode == CalendarMode.AY,
+                            showDropdown = true,
                             onPrev = { move(-1) },
                             onNext = { move(1) },
-                            onTitleClick = {
-                                /* ay/yıl seçici */
-                            }
+                            onTitleClick = { showPicker = true }
                         )
 
                         Spacer(Modifier.height(12.dp))
@@ -231,7 +234,17 @@ fun CalendarScreen() {
 
                                 Legend()
 
-                                Spacer(Modifier.height(20.dp))
+                                Spacer(Modifier.height(16.dp))
+
+                                // BİTKİ BAKIM NOTLARI KARTI
+                                PlantNotesCard(
+                                    date = today,
+                                    onClick = {
+                                        /* bakım notları ekranına git */
+                                    }
+                                )
+
+                                Spacer(Modifier.height(14.dp))
                             }
 
                             val dayTasks = if (selected == today) {
@@ -248,6 +261,7 @@ fun CalendarScreen() {
                             )
                         }
 
+                        // Hafta modunda: takvim grid'i, legend ve not kartı yok
                         CalendarMode.HAFTA -> {
 
                             weekList(
@@ -260,32 +274,82 @@ fun CalendarScreen() {
                             )
                         }
                     }
-
-                    if (
-                        mode == CalendarMode.AY &&
-                        upcomingTasks.isNotEmpty()
-                    ) {
-
-                        item {
-
-                            Spacer(Modifier.height(20.dp))
-
-                            UpcomingHeader()
-
-                            Spacer(Modifier.height(10.dp))
-                        }
-
-                        items(
-                            upcomingTasks,
-                            key = { "upcoming_${it.id}" }
-                        ) { task ->
-
-                            UpcomingRow(task, today)
-
-                            Spacer(Modifier.height(8.dp))
-                        }
-                    }
                 }
+            }
+
+            // GÖREV EKLE BUTONU
+            FloatingActionButton(
+                onClick = { showAddTask = true },
+                containerColor = Color(0xFF2F5D3A),
+                contentColor = Color.White,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(top = 8.dp, end = 20.dp)
+                    .size(44.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_plus),
+                    contentDescription = "Görev ekle",
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            if (showPicker) {
+                when (mode) {
+                    CalendarMode.AY -> MonthYearPickerDialog(
+                        initial = month,
+                        current = YearMonth.from(today),
+                        onDismiss = { showPicker = false },
+                        onConfirm = { picked ->
+                            month = picked
+                            showPicker = false
+                        }
+                    )
+
+                    CalendarMode.HAFTA -> WeekPickerDialog(
+                        initial = selected,
+                        today = today,
+                        onDismiss = { showPicker = false },
+                        onConfirm = { start ->
+                            val end = start.plusDays(6)
+                            // Seçilen hafta bugünü içeriyorsa bugünü, yoksa haftanın ilk gününü seç
+                            selected = if (!today.isBefore(start) && !today.isAfter(end)) today else start
+                            month = YearMonth.from(selected)
+                            showPicker = false
+                        }
+                    )
+                }
+            }
+
+            if (showAddTask) {
+                AddTaskSheet(
+                    initialDate = selected,
+                    types = EventType.entries,
+                    typeLabel = {
+                        when (it) {
+                            EventType.EKIM -> "Ekim"
+                            EventType.BAKIM -> "Bakım"
+                            EventType.HASAT -> "Hasat"
+                        }
+                    },
+                    onDismiss = { showAddTask = false },
+                    onSave = { title, date, type ->
+                        tasks.add(
+                            GardenTask(
+                                id = (tasks.maxOfOrNull { it.id } ?: 0L) + 1,
+                                title = title,
+                                date = date,
+                                type = type,
+                                isDone = false,
+                                completedAt = null
+                            )
+                        )
+                        selected = date
+                        month = YearMonth.from(date)
+                        showAddTask = false
+                    }
+                )
             }
         }
     }

@@ -56,12 +56,13 @@ fun StatusBadge(need: PlantNeed?, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun PlantCard(plant: Plant, onWaterClick: () -> Unit, modifier: Modifier = Modifier) {
+fun PlantCard(plant: Plant, onWaterClick: () -> Unit, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFFFAF6EA)),
-        elevation = CardDefaults.cardElevation(6.dp)
+        elevation = CardDefaults.cardElevation(6.dp),
+        onClick = onClick
     )
     {
         Column(Modifier.padding(10.dp))

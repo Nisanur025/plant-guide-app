@@ -26,7 +26,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.DefaultShadowColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +37,7 @@ import com.example.plantguide.ui.theme.BodyText
 import com.example.plantguide.ui.theme.CellBg
 import com.example.plantguide.ui.theme.DarkGreen
 import com.example.plantguide.ui.theme.EventType
+import com.example.plantguide.ui.theme.PoppinsFamily
 import java.time.LocalDate
 
 
@@ -114,14 +114,17 @@ fun TaskCard(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = task.title,
+                fontFamily = PoppinsFamily,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.SemiBold,
                 color = BodyText,
                 textDecoration = if (task.isDone) TextDecoration.LineThrough else null
             )
             Text(
                 text = task.todaySubtitle(today),
+                fontFamily = PoppinsFamily,
                 fontSize = 12.5.sp,
+                fontWeight = FontWeight.Normal,
                 color = SubText
             )
         }
@@ -134,8 +137,9 @@ fun TaskCard(
 fun TypeTag(type: EventType) {
     Text(
         text = type.shortLabel,
+        fontFamily = PoppinsFamily,
         fontSize = 11.5.sp,
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.SemiBold,
         color = type.tagFg,
         modifier = Modifier
             .background(type.tagBg, CircleShape)

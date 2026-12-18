@@ -26,15 +26,20 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import android.net.Uri
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.Color
 import com.example.plantguide.R
 import com.example.plantguide.ui.components.BotanicalDecoration
+import com.example.plantguide.ui.components.CustomTopBar
 import com.example.plantguide.ui.screens.profile.components.EditProfileSheet
 import com.example.plantguide.ui.screens.profile.components.PlantAssistantCard
 import com.example.plantguide.ui.screens.profile.components.ProfileCard
-import com.example.plantguide.ui.screens.profile.components.ProfileTopBar
 import com.example.plantguide.ui.screens.profile.components.StatItem
 import com.example.plantguide.ui.screens.profile.components.StatsCard
 import com.example.plantguide.ui.theme.CreamBg
+import com.example.plantguide.ui.theme.DarkGreen
 import com.example.plantguide.ui.theme.PlantGuideTheme
 
 @Composable
@@ -77,22 +82,30 @@ fun ProfileScreen(
                     .statusBarsPadding()
             ) {
                 // Sabit üst başlık
-                Box(
-                    modifier = Modifier.padding(
-                        horizontal = 20.dp,
-                    )
-                ) {
-                    BotanicalDecoration(
-                        imageRes = R.drawable.leaf_6,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .offset(x = 25.dp, y = 0.dp)
-                            .height(150.dp)
-                            .rotate(45f),
-                        opacity = 0.45f
-                    )
-                    ProfileTopBar(onSettingsClick)
-                }
+                CustomTopBar(
+                    title = "Profilim",
+                    subtitle = "Bahçenle daha yakın ol",
+                    actionContent = {
+                        Surface(
+                            onClick = onSettingsClick,
+                            shape = CircleShape,
+                            color = Color.White,
+                            shadowElevation = 4.dp,
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_setting),
+                                    contentDescription = "Ayarlar",
+                                    tint = DarkGreen,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
+                    },
+                    showHandDraw = true,
+                    modifier = Modifier.padding(horizontal = 8.dp)
+                )
 
 
                 // kayan içerik

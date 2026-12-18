@@ -60,7 +60,7 @@ fun MessageBubble(message: ChatMessage, modifier: Modifier = Modifier) {
         return   // aşağıdaki balon kodunu çalıştırma
     }
     val isUser = message.sender == Sender.User
-    var showFullImage by remember { mutableStateOf(false) }
+    var fullImagePath by remember { mutableStateOf<String?>(null) }
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
@@ -83,17 +83,17 @@ fun MessageBubble(message: ChatMessage, modifier: Modifier = Modifier) {
             modifier = Modifier.widthIn(max = 240.dp)
         ) {
             Column {
-                if (message.imagePath != null) {
+                message.imagePaths.forEach { path ->
                     AsyncImage(
-                        model = File(message.imagePath),
+                        model = File(path),
                         contentDescription = "Gönderilen fotoğraf",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(width = 220.dp, height = 280.dp)
-                            .clickable { showFullImage = true }
+                            .clickable { fullImagePath = path }
                     )
                 }
-                if (message.text.isNotBlank()) {   // else YOK
+                if (message.text.isNotBlank()) {
                     Text(
                         text = message.text,
                         color = TextDark,
@@ -104,9 +104,10 @@ fun MessageBubble(message: ChatMessage, modifier: Modifier = Modifier) {
             }
         }
     }
-    if (showFullImage && message.imagePath != null) {
+    val currentPath = fullImagePath
+    if (currentPath != null) {
         Dialog(
-            onDismissRequest = { showFullImage = false },
+            onDismissRequest = { fullImagePath = null },
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
             // Dialog her açıldığında sıfırdan başlar
@@ -115,8 +116,7 @@ fun MessageBubble(message: ChatMessage, modifier: Modifier = Modifier) {
             var boxSize by remember { mutableStateOf(IntSize.Zero) }
 
             val transformState = rememberTransformableState { _, zoomChange, panChange, _ ->
-                scale = (scale * zoomChange).coerceIn(1f, 5f) // en fazla 5 kat
-                // fotoğraf ekrandan tamamen kaçmasın
+                scale = (scale * zoomChange).coerceIn(1f, 5f)
                 val maxX = boxSize.width * (scale - 1f) / 2f
                 val maxY = boxSize.height * (scale - 1f) / 2f
                 val newOffset = offset + panChange
@@ -134,7 +134,7 @@ fun MessageBubble(message: ChatMessage, modifier: Modifier = Modifier) {
                     .transformable(transformState)
             ) {
                 AsyncImage(
-                    model = File(message.imagePath),
+                    model = File(currentPath),
                     contentDescription = "Büyütülmüş fotoğraf",
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
@@ -147,8 +147,8 @@ fun MessageBubble(message: ChatMessage, modifier: Modifier = Modifier) {
                         }
                 )
 
-                IconButton(                      // çarpı, en üstte
-                    onClick = { showFullImage = false },
+                IconButton(
+                    onClick = { fullImagePath = null },
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(16.dp)

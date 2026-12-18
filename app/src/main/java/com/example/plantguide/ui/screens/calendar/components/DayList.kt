@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.plantguide.ui.theme.DarkGreen
 import com.example.plantguide.ui.theme.EventType
+import com.example.plantguide.ui.theme.LoraFontFamily
+import com.example.plantguide.ui.theme.PoppinsFamily
 import java.time.LocalDate
 import java.time.format.TextStyle
 
@@ -55,13 +57,16 @@ fun DayHeader(date: LocalDate, dayTasks: List<GardenTask>) {
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
         Text(
             text = "${date.dayOfMonth} $monthName $dayName",
+            fontFamily = LoraFontFamily,
             fontSize = 19.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             color = DarkGreen
         )
         Text(
             text = if (total == 0) "${prefix}Görev yok" else "$prefix$done / $total tamamlandı",
+            fontFamily = PoppinsFamily,
             fontSize = 12.5.sp,
+            fontWeight = FontWeight.Normal,
             color = SubText
         )
         if (total > 0) {
