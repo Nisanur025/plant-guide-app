@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.plantguide.R
 import com.example.plantguide.ui.theme.DarkGreen
+import com.example.plantguide.ui.theme.LoraFontFamily
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -47,6 +48,7 @@ fun CalendarHeader(
         ) {
             Text(
                 text = title,
+                fontFamily = LoraFontFamily,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = DarkGreen,
