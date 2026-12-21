@@ -162,6 +162,8 @@ fun MainScreen() {
                         HomeScreen(
                             onNotificationClick = { navController.navigate(Screen.NotificationScreen.route) },
                             onOpenCamera = { navController.navigate(Screen.CameraScreen.createRoute()) },
+                            onCalendarClick = { navigateToTab(navController, Screen.CalendarScreen.route) },
+                            onPlantingCalendarClick = { navigateToTab(navController, Screen.CalendarScreen.route) },
                         )
                     }
                 }

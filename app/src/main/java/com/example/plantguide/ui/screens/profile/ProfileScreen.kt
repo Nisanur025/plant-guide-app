@@ -11,14 +11,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.ContentScale
@@ -27,8 +25,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import android.net.Uri
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import com.example.plantguide.R
 import com.example.plantguide.ui.components.BotanicalDecoration
@@ -56,25 +57,6 @@ fun ProfileScreen(
         color = CreamBg
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-
-            BotanicalDecoration(
-                imageRes = R.drawable.leaf_7,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .offset(x = 2.dp, y = 100.dp)
-                    .height(150.dp)
-                    .rotate(90f),
-                opacity = 0.45f
-            )
-            BotanicalDecoration(
-                imageRes = R.drawable.leaf_2,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .offset(x = 50.dp, y = (-50).dp)
-                    .height(120.dp)
-                    .rotate(200f),
-                opacity = 0.45f
-            )
 
             Column(
                 modifier = Modifier
@@ -106,19 +88,36 @@ fun ProfileScreen(
                     showHandDraw = true,
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
-
-
-                // kayan içerik
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(
-                        start = 20.dp,
-                        end = 20.dp,
-                        top = 6.dp,
-                        bottom = 96.dp
-                    )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
                 ) {
-                    item {
+                    BotanicalDecoration(
+                        imageRes = R.drawable.leaf_7,
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .offset(x = (-15).dp, y = (-38).dp)
+                            .height(120.dp)
+                            .rotate(100f),
+                        opacity = 0.45f
+                    )
+                    BotanicalDecoration(
+                        imageRes = R.drawable.leaf_2,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .offset(x = 45.dp, y =110.dp)
+                            .height(100.dp)
+                            .rotate(220f),
+                        opacity = 0.45f
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 96.dp)
+                    ) {
                         ProfileCard(
                             name = name,
                             email = email,
@@ -126,21 +125,14 @@ fun ProfileScreen(
                             avatarUri = avatarUri,
                             onEditClick = { showEdit = true }
                         )
-                    }
-
-                    val stats = listOf(
-                        StatItem(R.drawable.ic_plant, 24, "Toplam Bitki"),
-                        StatItem(R.drawable.ic_strain, 9, "Bitki Türü"),
-                        StatItem(R.drawable.ic_sprout, 5, "Yeni Ekilen")
-                    )
-                    item {
-                        StatsCard(stats = stats)
-                    }
-
-                    item{
+                        StatsCard(
+                            stats = listOf(
+                                StatItem(R.drawable.ic_plant, 24, "Toplam Bitki"),
+                                StatItem(R.drawable.ic_strain, 9, "Bitki Türü"),
+                                StatItem(R.drawable.ic_sprout, 5, "Yeni Ekilen")
+                            )
+                        )
                         PlantAssistantCard(onClick = onAssistantClick)
-                    }
-                    item{
                         Image(
                             painter = painterResource(R.drawable.banner_handwriting),
                             contentDescription = null,
@@ -157,7 +149,7 @@ fun ProfileScreen(
                 EditProfileSheet(
                     name = name,
                     email = email,
-                    avatarUri = avatarUri ,
+                    avatarUri = avatarUri,
                     onDismiss = { showEdit = false },
                     onSave = { newName, newEmail, newUri ->
                         name = newName

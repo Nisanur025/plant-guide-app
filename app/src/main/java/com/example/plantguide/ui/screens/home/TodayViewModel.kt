@@ -1,49 +1,59 @@
 package com.example.plantguide.ui.screens.home
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.plantguide.ui.screens.home.data.FakeTaskRepository
-import com.example.plantguide.ui.screens.home.data.TaskRepository
+import com.example.plantguide.data.TaskRepository as SharedTaskRepository
+import com.example.plantguide.ui.screens.calendar.components.GardenTask
+import com.example.plantguide.ui.screens.calendar.components.todayList
+import com.example.plantguide.ui.screens.calendar.components.todaySubtitle
+import com.example.plantguide.ui.screens.calendar.components.upcomingSubtitle
 import com.example.plantguide.ui.screens.home.data.TodoTask
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.plantguide.ui.screens.home.data.TodoType
+import com.example.plantguide.ui.theme.EventType
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
-class TodayViewModel(
-    private val repo: TaskRepository = FakeTaskRepository()
-) : ViewModel(){
-    private val _uiState = MutableStateFlow<TodayUiState>(TodayUiState.Loading)
-    val uiState : StateFlow<TodayUiState> = _uiState.asStateFlow()
-    init { load() }
+@RequiresApi(Build.VERSION_CODES.O)
+class TodayViewModel : ViewModel() {
 
-    fun load() {
-        viewModelScope.launch {
-            _uiState.value = TodayUiState.Loading
-            try {
-                _uiState.value = TodayUiState.Success(repo.getTodayTasks())
-            } catch (e: Exception) {
-                _uiState.value = TodayUiState.Error(e.message ?: "Bir hata oluştu")
-            }
+    val uiState: StateFlow<TodayUiState> = SharedTaskRepository.tasks
+        .map<List<GardenTask>, TodayUiState> { all ->
+            val today = LocalDate.now()
+            TodayUiState.Success(
+                all.todayList(today).map { it.toTodoTask(today) }
+            )
         }
-    }
-
-    fun toggle(task: TodoTask) {
-        val current = _uiState.value as? TodayUiState.Success ?: return
-        val newDone = !task.isDone
-
-        // 1) Önce ekranı hemen güncelle (kullanıcı beklemesin)
-        _uiState.value = TodayUiState.Success(
-            current.tasks.map { if (it.id == task.id) it.copy(isDone = newDone) else it }
+        .catch { emit(TodayUiState.Error(it.message ?: "Bir hata oluştu")) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = TodayUiState.Loading
         )
 
-        // 2) Sonra sunucuya kaydet, olmazsa geri al
-        viewModelScope.launch {
-            try {
-                repo.setDone(task.id, newDone)
-            } catch (e: Exception) {
-                _uiState.value = current
-            }
-        }
-    }
+    fun load() = Unit
+
+    fun toggle(task: TodoTask) = SharedTaskRepository.toggle(task.id.toLong())
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+private fun GardenTask.toTodoTask(today: LocalDate) = TodoTask(
+    id = id.toInt(),
+    title = title,
+    subtitle = if (date.isAfter(today)) upcomingSubtitle(today) else todaySubtitle(today),
+    type = type.toTodoType(),
+    time = time?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: "",
+    isDone = isDone
+)
+
+private fun EventType.toTodoType(): TodoType = when (this) {
+    EventType.EKIM -> TodoType.HATIRLATMA
+    EventType.BAKIM -> TodoType.SULAMA
+    EventType.HASAT -> TodoType.YAKLASAN
 }

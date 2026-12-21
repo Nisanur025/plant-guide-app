@@ -1,5 +1,6 @@
 package com.example.plantguide.ui.screens.profile.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,18 +22,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.plantguide.ui.theme.AssistantCardColor
 import com.example.plantguide.R
 import com.example.plantguide.ui.theme.ArrowButtonColor
 import com.example.plantguide.ui.theme.LabelColor
 import com.example.plantguide.ui.theme.LoraFontFamily
 import com.example.plantguide.ui.theme.NumberColor
+import com.example.plantguide.ui.theme.SageBorder
+import com.example.plantguide.ui.theme.SageEnd
+import com.example.plantguide.ui.theme.SageStart
 
 @Composable
 fun PlantAssistantCard(
@@ -42,14 +46,22 @@ fun PlantAssistantCard(
 
     Card(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth()
-            .padding(top=24.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 24.dp),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = AssistantCardColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = BorderStroke(1.dp, SageBorder)
     ){
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp , vertical = 14.dp),
+            modifier = Modifier
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(SageStart, SageEnd)
+                    )
+                )
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ){
             Image(
