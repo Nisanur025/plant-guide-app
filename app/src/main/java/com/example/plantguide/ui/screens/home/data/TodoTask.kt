@@ -19,6 +19,7 @@ data class TodoTask(
     val title :String,
     val subtitle : String = "",
     val type : TodoType,
+    val time: String = "",
     @SerialName("image_url") val imageUrl : String? = null,
     @SerialName("is_done") val isDone : Boolean = false
 

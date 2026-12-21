@@ -1,11 +1,9 @@
 package com.example.plantguide.ui.screens.home.components
 
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
@@ -22,35 +20,42 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.plantguide.R
 import com.example.plantguide.ui.theme.DarkGreen
+import com.example.plantguide.ui.theme.LoraFontFamily
+import com.example.plantguide.ui.theme.PoppinsFamily
 
 @Composable
-fun TodayHeader(onSeeAll: () -> Unit) {
+fun TodayHeader(count: Int, onSeeAll: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painter = painterResource(id = R.drawable.calendar_icon),
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
-                tint = Color.DarkGray
+                tint =DarkGreen
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                "Bugünün Yapılacakları",
-                style = MaterialTheme.typography.bodyLarge,
+                text = "Bugünün Yapılacakları",
+                style = MaterialTheme.typography.titleMedium,
+                fontFamily = LoraFontFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 18.sp,
                 color = Color.DarkGray
             )
         }
         TextButton(onClick = onSeeAll) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Tümünü Gör", color = DarkGreen, style = MaterialTheme.typography.bodySmall)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "Tümünü Gör",
+                    color = DarkGreen,
+                    fontSize = 12.sp,
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.Medium
+                )
                 Spacer(Modifier.width(4.dp))
                 Icon(
                     painter = painterResource(id = R.drawable.ic_right_arrow),

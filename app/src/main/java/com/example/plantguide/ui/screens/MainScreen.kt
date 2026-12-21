@@ -160,7 +160,8 @@ fun MainScreen() {
                 composable(Screen.HomeScreen.route) {
                     Box(screenModifier) {
                         HomeScreen(
-                            onNotificationClick = { navController.navigate(Screen.NotificationScreen.route) }
+                            onNotificationClick = { navController.navigate(Screen.NotificationScreen.route) },
+                            onOpenCamera = { navController.navigate(Screen.CameraScreen.createRoute()) },
                         )
                     }
                 }

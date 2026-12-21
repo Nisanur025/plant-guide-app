@@ -7,14 +7,20 @@ val PurpleGrey80 = Color(0xFFCCC2DC)
 val Pink80 = Color(0xFFEFB8C8)
 
 val Cream = Color(0xFFF7F1E5)
-val DarkGreen = Color(0xFF105812)
+
+val DarkGreen = Color(0xFF4F6B4A)
 val UnselectedGray = Color(0xFF8A8F7F)
 val CardPeach = Color(0xFFFBEDE0)
 val LeafGreen = Color(0xFF4F6B53)
 val SoftGreen = Color(0xFFD5E2D0)
 val Green = Color(0xFF5F755F)
-val UrgentText = Color(0xFFC0392B)
-val TextDark = Color(0xFF3B3A36)
+
+val SageStart = Color(0xFFEDF1E1)
+val SageEnd = Color(0xFFD9E2C8)
+val SageBorder = Color(0xFFB9C7A6)
+val SageIconBg = Color(0xFFFBF8EF)
+val CareChipBg = Color(0xFFF3DCD0)
+val TextDark = Color(0xFF2F3E2C)
 val TextMuted = Color(0xFF7A766E)
 val GoldLine = Color(0xFFD9B77A)
 val ScreenBackground = Color(0xFFE9EFE3)  // açık yeşilimsi zemin
@@ -39,11 +45,21 @@ val IconBgColor = Color(0xFFDDE6CC)
 val IconTint = Color(0xFF4F7A4A)
 val HeaderGreen = Color(0xFF4A6B4F)
 val ActiveColor = Color(0xFFE6EAD6)
-val ChipGreenBg = Color(0xFFD6E6D3)
-val TipBg = Color(0xFFDDE5DA)
-val ScreenBg = Color(0xFF2B2E2C)
-val ShutterDark = Color(0xFF4A6350)
 
+val HoneyStart = Color(0xFFFBF1D6)
+val HoneyEnd = Color(0xFFF3DFAE)
+val HoneyBorder = Color(0xFFE3C778)
+val HoneyIconBg = Color(0xFFFFFAEB)
+val HoneyIcon = Color(0xFF8A6418)
+val CardBorder = Color(0xFFCBD5BA)
+
+
+val ScanGold = Color(0xFFF0CB74)
+val ScanGoldButton = Color(0xFFE8B94A)
+val ScanGradStart = Color(0xFF86A37C)
+val ScanGradMid = Color(0xFF6B8A63)
+val ScanGradEnd = Color(0xFF4F6B4A)
+val red =Color(0xFFA9502F)
 
 enum class EventType(val color: Color, val label: String, val shortLabel: String) {
     EKIM(Color(0xFF5E8F4E), "Ekim Zamanı", "Ekim"),

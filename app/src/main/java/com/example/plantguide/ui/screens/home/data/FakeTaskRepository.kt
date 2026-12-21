@@ -4,12 +4,12 @@ import kotlinx.coroutines.delay
 
 class FakeTaskRepository : TaskRepository {
     private val tasks = mutableListOf(
-        TodoTask(1, "Gülleri kontrol et", "Yapraklarında sararma var", TodoType.ACIL),
-        TodoTask(2, "Limon ağacını sula", "Toprak nemi düşük", TodoType.HATIRLATMA),
-        TodoTask(3, "Zeytin ağacını buda", "Budama zamanı yaklaşıyor", TodoType.YAKLASAN),
-        TodoTask(4, "Limon ağacını sula", "Toprak nemi düşük", TodoType.SULAMA),
-        TodoTask(5, "Limon ağacını sula", "Toprak nemi düşük", TodoType.GUBRE),
-        TodoTask(6, "Limon ağacını sula", "Toprak nemi düşük", TodoType.BUDAMA)
+        TodoTask(1, "Gülleri kontrol et", "Yapraklarında sararma var", TodoType.ACIL, "09:00"),
+        TodoTask(2, "Limon ağacını sula", "Toprak nemi düşük", TodoType.HATIRLATMA,"08:00"),
+        TodoTask(3, "Zeytin ağacını buda", "Budama zamanı yaklaşıyor", TodoType.YAKLASAN,"18:00"),
+        TodoTask(4, "Limon ağacını sula", "Toprak nemi düşük", TodoType.SULAMA,"08:00"),
+        TodoTask(5, "Limon ağacını sula", "Toprak nemi düşük", TodoType.GUBRE,"05:00"),
+        TodoTask(6, "Limon ağacını sula", "Toprak nemi düşük", TodoType.BUDAMA,"12:00")
 
     )
 

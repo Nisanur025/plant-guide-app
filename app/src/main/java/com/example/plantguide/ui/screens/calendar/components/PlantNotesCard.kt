@@ -1,8 +1,10 @@
 package com.example.plantguide.ui.screens.calendar.components
+
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -29,11 +30,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.plantguide.R
+import com.example.plantguide.ui.theme.HoneyBorder
+import com.example.plantguide.ui.theme.HoneyEnd
+import com.example.plantguide.ui.theme.HoneyIcon
+import com.example.plantguide.ui.theme.HoneyStart
+import com.example.plantguide.ui.theme.MutedText
+import com.example.plantguide.ui.theme.TextDark
 import java.time.LocalDate
 
-private val DarkGreen = Color(0xFF2F5D3A)
-private val CardTextDark = Color(0xFF2B2B2B)
-private val CardTextSoft = Color(0xFF6B6B6B)
+
+private val CalendarNotesCardGradient = Brush.verticalGradient(
+    listOf(
+        HoneyStart,
+        HoneyEnd
+    )
+)
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -47,16 +58,9 @@ fun PlantNotesCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(4.dp, shape, clip = false)
             .clip(shape)
-            .background(
-                Brush.horizontalGradient(
-                    listOf(
-                        Color(0xFFE3EBD3),
-                        Color(0xFFD5E2C3)
-                    )
-                )
-            )
+            .background(CalendarNotesCardGradient)
+            .border(1.dp, HoneyBorder, shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
@@ -64,7 +68,6 @@ fun PlantNotesCard(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             Image(
                 painter = painterResource(illustrationRes),
                 contentDescription = null,
@@ -76,15 +79,15 @@ fun PlantNotesCard(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Bitki Bakım Notların",
+                    text = "Bakım Notların",
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
-                    color = CardTextDark
+                    color = TextDark
                 )
                 Text(
                     text = "Yeşilin günlüğünü sen tut.",
                     fontSize = 13.sp,
-                    color = CardTextSoft
+                    color = MutedText
                 )
             }
 
@@ -98,7 +101,7 @@ fun PlantNotesCard(
                 Icon(
                     painter = painterResource(R.drawable.ic_chevron_right),
                     contentDescription = "Notları aç",
-                    tint = DarkGreen
+                    tint = HoneyIcon
                 )
             }
         }
