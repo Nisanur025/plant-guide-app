@@ -37,33 +37,52 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
+import com.example.plantguide.ui.theme.ScanGradEnd
+import com.example.plantguide.ui.theme.ScanGradMid
+import com.example.plantguide.ui.theme.ScanGradStart
 
 private val WaveGreen = Color(0xFF6F8F5F)
-
 private const val GENISLIK = 1568f
+
 private const val YUKSEKLIK = 760f
 
+
 // En arkadaki açık dalga
+
 private const val ARKA = """
-    M45 260 C60 130 150 110 220 90 C310 40 430 25 530 70
-    C610 110 640 180 750 180 C870 180 930 110 1080 115
-    C1180 118 1240 75 1330 75 C1440 75 1540 140 1540 220
-    L1500 540 C1440 650 1340 715 1220 708 C1060 698 990 640 840 640
-    L200 640 C90 660 45 620 45 540 Z"""
+
+M45 260 C60 130 150 110 220 90 C310 40 430 25 530 70
+
+C610 110 640 180 750 180 C870 180 930 110 1080 115
+
+C1180 118 1240 75 1330 75 C1440 75 1540 140 1540 220
+
+L1500 540 C1440 650 1340 715 1220 708 C1060 698 990 640 840 640
+
+L200 640 C90 660 45 620 45 540 Z"""
+
 
 // Ortadaki katman
+
 private const val ORTA = """
-    M45 240 C50 160 130 115 250 120 C420 110 560 190 700 200
-    C820 210 880 160 980 158 C1120 155 1150 190 1300 180
-    C1420 175 1470 230 1465 300 L1450 540 C1440 620 1360 640 1250 640
-    L160 610 C80 600 45 560 45 480 Z"""
+M45 240 C50 160 130 115 250 120 C420 110 560 190 700 200
+C820 210 880 160 980 158 C1120 155 1150 190 1300 180
+C1420 175 1470 230 1465 300 L1450 540 C1440 620 1360 640 1250 640
+L160 610 C80 600 45 560 45 480 Z"""
+
 
 // Öndeki yeşil şekil
+
 private const val ON = """
-    M95 235 C95 175 160 140 285 141 C460 142 590 212 740 212
-    C850 212 880 157 975 157 C1090 157 1130 205 1260 215
-    C1380 225 1450 270 1450 350 L1450 560 C1440 625 1370 655 1250 655
-    C1070 655 1000 614 840 614 L180 614 C130 614 95 575 95 520 Z"""
+
+M95 235 C95 175 160 140 285 141 C460 142 590 212 740 212
+
+C850 212 880 157 975 157 C1090 157 1130 205 1260 215
+
+C1380 225 1450 270 1450 350 L1450 560 C1440 625 1370 655 1250 655
+
+C1070 655 1000 614 840 614 L180 614 C130 614 95 575 95 520 Z"""
+
 
 @Composable
 fun WaveBg(
@@ -84,16 +103,98 @@ fun WaveBg(
                 scale(size.width / 1495f, size.height / 665f, pivot = Offset.Zero)
                 translate(left = -45f, top = -45f)
             }) {
-                drawPath(arka, Color(0xFFC7CFB2), alpha = 0.3f)
-                drawPath(orta, Color(0xFFB8C3A2), alpha = 0.5f)
+                // En arka dalga: çok hafif zemin izi
+                drawPath(
+                    path = arka,
+                    color = ScanGradStart.copy(alpha = 0.14f)
+                )
+
+                // Orta katman: yumuşak geçiş
+                drawPath(
+                    path = orta,
+                    color = ScanGradMid.copy(alpha = 0.24f)
+                )
+
+                // Ön katman: yarı saydam gradyan
                 drawPath(
                     path = on,
                     brush = Brush.linearGradient(
-                        0f to Color(0xFF93A380),
-                        0.45f to Color(0xFFA8B694),
-                        1f to Color(0xFFCBD2B8),
+                        colorStops = arrayOf(
+                            0.0f to ScanGradStart.copy(alpha = 0.72f),
+                            0.45f to ScanGradMid.copy(alpha = 0.68f),
+                            1.0f to ScanGradEnd.copy(alpha = 0.64f)
+                        ),
                         start = Offset(95f, 655f),
                         end = Offset(1450f, 141f)
+                    )
+                )
+            }
+        }
+        content()
+    }
+}
+private const val TALL_GENISLIK = 1568f
+private const val TALL_YUKSEKLIK = 1340f
+
+private const val TALL_ARKA = """
+    M45 310 C75 160 185 125 320 110 C475 92 595 35 745 85
+    C870 127 920 215 1065 205 C1210 195 1295 95 1425 110
+    C1505 119 1545 180 1540 275 L1515 1060 C1450 1225 1320 1285 1145 1270
+    C965 1255 855 1170 675 1188 L225 1230 C105 1240 45 1180 45 1045 Z"""
+
+private const val TALL_ORTA = """
+    M45 290 C85 185 215 145 385 155 C575 166 680 235 845 215
+    C980 198 1040 125 1175 132 C1310 139 1385 190 1465 245
+    C1510 276 1515 340 1495 435 L1470 1035 C1415 1160 1290 1198 1120 1185
+    L260 1150 C115 1145 45 1085 45 955 Z"""
+
+private const val TALL_ON = """
+    M95 280 C130 195 255 170 415 178 C605 188 705 255 875 232
+    C1005 214 1060 148 1185 155 C1310 162 1385 225 1450 295
+    C1480 328 1480 390 1465 480 L1455 1045 C1405 1155 1285 1192 1115 1178
+    C940 1164 840 1102 660 1116 L220 1145 C135 1150 95 1085 95 985 Z"""
+@Composable
+fun TallWaveBg(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit = {}
+) {
+    val arka = remember { PathParser().parsePathString(TALL_ARKA).toPath() }
+    val orta = remember { PathParser().parsePathString(TALL_ORTA).toPath() }
+    val on = remember { PathParser().parsePathString(TALL_ON).toPath() }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .aspectRatio(TALL_GENISLIK / TALL_YUKSEKLIK)
+    ) {
+        Canvas(Modifier.matchParentSize()) {
+            withTransform({
+                scale(size.width / 1495f, size.height / 1245f, pivot = Offset.Zero)
+                translate(left = -45f, top = -45f)
+            }) {
+                // En arka dalga
+                drawPath(
+                    path = arka,
+                    color = ScanGradStart.copy(alpha = 0.14f)
+                )
+
+                // Orta katman
+                drawPath(
+                    path = orta,
+                    color = ScanGradMid.copy(alpha = 0.24f)
+                )
+
+                // Ön katman: yarı saydam gradyan
+                drawPath(
+                    path = on,
+                    brush = Brush.linearGradient(
+                        colorStops = arrayOf(
+                            0.0f to ScanGradStart.copy(alpha = 0.72f),
+                            0.45f to ScanGradMid.copy(alpha = 0.68f),
+                            1.0f to ScanGradEnd.copy(alpha = 0.64f)
+                        ),
+                        start = Offset(95f, 1185f),
+                        end = Offset(1450f, 155f)
                     )
                 )
             }
@@ -130,6 +231,7 @@ fun WaveDecoration(modifier: Modifier = Modifier, color: Color = WaveGreen) {
         )
     }
 }
+
 private fun DrawScope.sinePath(base: Float, amplitude: Float, cycles: Float, phase: Float): Path {
     val path = Path()
     for (i in 0..120) {

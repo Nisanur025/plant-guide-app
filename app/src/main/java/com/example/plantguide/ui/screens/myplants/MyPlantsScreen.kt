@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -101,7 +102,14 @@ fun MyPlantsScreen(onPlantClick : (String) -> Unit = {}) {
                 val filteredPlants = FakePlants.filter { plant ->
                     plant.name.contains(query.trim(), ignoreCase = true) && selectedFilter.matches(plant)
                 }
-                SearchField(query = query, onQueryChange = { query = it}, "Bitki ara...")
+                SearchField(
+                    query = query,
+                    onQueryChange = { query = it},
+                    "Bitki ara..." ,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                    .padding(start = 24.dp, end = 24.dp)
+                )
                 Spacer(Modifier.height(10.dp))
                 FilterChipRow(selectedFilter = selectedFilter, onFilterChange = { selectedFilter = it })
 

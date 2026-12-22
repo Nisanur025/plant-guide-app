@@ -20,4 +20,5 @@ sealed class Screen(val route:String) {
     }
     object PhotoAnalysisDetailScreen : Screen("photo_analysis_detail")
     object MyNotesScreen: Screen("my_notes_screen")
+    object PlantingCalendar: Screen("planting_calendar")
 }

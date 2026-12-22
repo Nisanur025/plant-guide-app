@@ -51,6 +51,7 @@ import com.example.plantguide.ui.screens.notification.NotificationScreen
 import com.example.plantguide.ui.screens.photoanalysis.PhotoAnalysisDetailScreen
 import com.example.plantguide.ui.screens.plantdetail.PlantDetailScreen
 import com.example.plantguide.ui.screens.plantdetail.components.CameraScreen
+import com.example.plantguide.ui.screens.plantingcalendar.PlantingCalendar
 import com.example.plantguide.ui.screens.profile.ProfileScreen
 import com.example.plantguide.ui.screens.settings.SettingsScreen
 import com.example.plantguide.ui.theme.PlantGuideTheme
@@ -164,7 +165,7 @@ fun MainScreen() {
                             onNotificationClick = { navController.navigate(Screen.NotificationScreen.route) },
                             onOpenCamera = { navController.navigate(Screen.CameraScreen.createRoute()) },
                             onCalendarClick = { navigateToTab(navController, Screen.CalendarScreen.route) },
-                            onPlantingCalendarClick = { navigateToTab(navController, Screen.CalendarScreen.route) },
+                            onPlantingCalendarClick = { navigateToTab(navController, Screen.PlantingCalendar.route) },
                             onJournalClick = { navController.navigate(Screen.MyNotesScreen.route) }
                         )
                     }
@@ -312,6 +313,11 @@ fun MainScreen() {
                 composable(Screen.MyNotesScreen.route){
                     Box(screenModifier) {
                         MyNotesScreen(onBack = { navController.popBackStack() })
+                    }
+                }
+                composable(Screen.PlantingCalendar.route){
+                    Box(screenModifier) {
+                        PlantingCalendar(onBack = { navController.popBackStack() })
                     }
                 }
             }

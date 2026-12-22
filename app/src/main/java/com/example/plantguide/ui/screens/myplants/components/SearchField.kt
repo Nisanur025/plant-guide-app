@@ -14,12 +14,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.plantguide.R
 import com.example.plantguide.ui.theme.DarkGreen
+import com.example.plantguide.ui.theme.LeafGreen
 import com.example.plantguide.ui.theme.TextMuted
 
 private val ignoredRegex = Regex("[%@*()-]")
 @Composable
-fun SearchField(query: String, onQueryChange: (String) -> Unit, title: String) {
-    // Bitkli arama
+fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    title: String,
+    modifier: Modifier = Modifier
+) {
     OutlinedTextField(
         value = query,
         onValueChange = { newText ->
@@ -30,11 +35,12 @@ fun SearchField(query: String, onQueryChange: (String) -> Unit, title: String) {
         singleLine = true,
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.background,
-            unfocusedContainerColor = MaterialTheme.colorScheme.background
+            unfocusedContainerColor = MaterialTheme.colorScheme.background,
+            unfocusedBorderColor = LeafGreen.copy(alpha = 0.7f),
+            focusedBorderColor = DarkGreen,
+            cursorColor = DarkGreen
         ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier = modifier.fillMaxWidth(),
         leadingIcon = {
             Icon(
                 painter = painterResource(id = R.drawable.ic_search),

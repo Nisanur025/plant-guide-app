@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.example.plantguide.R
 import com.example.plantguide.data.FakeNotes
 import com.example.plantguide.data.PlantNote
+import com.example.plantguide.ui.components.BotanicalDecoration
 import com.example.plantguide.ui.components.CustomTopBar
 import com.example.plantguide.ui.components.WaveBg
 import com.example.plantguide.ui.screens.mynotes.components.AddNoteFab
@@ -82,6 +84,15 @@ fun MyNotesScreen(
 
     Surface(modifier = Modifier.fillMaxSize(), color = CreamBg) {
         Box(modifier = Modifier.fillMaxSize()) {
+            BotanicalDecoration(
+                imageRes = R.drawable.leaf_6,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 40.dp, y = 0.dp)
+                    .height(100.dp)
+                    .rotate(45f),
+                opacity = 0.45f
+            )
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -98,7 +109,17 @@ fun MyNotesScreen(
 
                 NoteSummaryCard(noteCount = notes.size)
 
-                SearchField(query = query, onQueryChange = { query = it }, "Notlarda ara...")
+                Spacer(Modifier.height(22.dp))
+
+                SearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    "Notlarda ara...",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 24.dp, end = 24.dp),
+                )
+
                 Spacer(Modifier.height(10.dp))
                 LazyVerticalStaggeredGrid(
                     columns = StaggeredGridCells.Fixed(2),
