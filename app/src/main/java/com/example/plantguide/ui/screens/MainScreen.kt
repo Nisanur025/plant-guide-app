@@ -45,6 +45,7 @@ import com.example.plantguide.ui.screens.assistant.components.copyUriToCacheFile
 import com.example.plantguide.ui.screens.assistant.sampleMessages
 import com.example.plantguide.ui.screens.calendar.CalendarScreen
 import com.example.plantguide.ui.screens.home.HomeScreen
+import com.example.plantguide.ui.screens.mynotes.MyNotesScreen
 import com.example.plantguide.ui.screens.myplants.MyPlantsScreen
 import com.example.plantguide.ui.screens.notification.NotificationScreen
 import com.example.plantguide.ui.screens.photoanalysis.PhotoAnalysisDetailScreen
@@ -164,6 +165,7 @@ fun MainScreen() {
                             onOpenCamera = { navController.navigate(Screen.CameraScreen.createRoute()) },
                             onCalendarClick = { navigateToTab(navController, Screen.CalendarScreen.route) },
                             onPlantingCalendarClick = { navigateToTab(navController, Screen.CalendarScreen.route) },
+                            onJournalClick = { navController.navigate(Screen.MyNotesScreen.route) }
                         )
                     }
                 }
@@ -307,6 +309,11 @@ fun MainScreen() {
                         )
                     }
                 }
+                composable(Screen.MyNotesScreen.route){
+                    Box(screenModifier) {
+                        MyNotesScreen(onBack = { navController.popBackStack() })
+                    }
+                }
             }
         }
     }
@@ -315,7 +322,8 @@ fun MainScreen() {
 private fun resolveActiveTabRoute(currentRoute: String?): String? {
     return when (currentRoute) {
         Screen.HomeScreen.route,
-        Screen.NotificationScreen.route -> Screen.HomeScreen.route
+        Screen.NotificationScreen.route,
+        Screen.MyNotesScreen.route -> Screen.HomeScreen.route
 
         Screen.MyPlantsScreen.route,
         Screen.PlantDetailScreen.route,
@@ -339,15 +347,20 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.direction(
 }
 
 private fun navigateToTab(navController: NavController, route: String) {
-    navController.navigate(route) {
-        popUpTo(navController.graph.startDestinationId) {
-            saveState = true
+    val currentRoute = navController.currentDestination?.route
+    if (currentRoute == route) return
+
+    val popped = navController.popBackStack(route, inclusive = false)
+    if (!popped) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.startDestinationId) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
         }
-        launchSingleTop = true
-        restoreState = true
     }
 }
-
 @RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true)
 @Composable

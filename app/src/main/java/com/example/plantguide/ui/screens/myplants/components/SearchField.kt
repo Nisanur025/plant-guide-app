@@ -18,14 +18,14 @@ import com.example.plantguide.ui.theme.TextMuted
 
 private val ignoredRegex = Regex("[%@*()-]")
 @Composable
-fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+fun SearchField(query: String, onQueryChange: (String) -> Unit, title: String) {
     // Bitkli arama
     OutlinedTextField(
         value = query,
         onValueChange = { newText ->
             if (!newText.contains(ignoredRegex)) onQueryChange(newText)
         },
-        placeholder = { Text("Bitki ara...", color = TextMuted) },
+        placeholder = { Text(title, color = TextMuted) },
         shape = RoundedCornerShape(20.dp),
         singleLine = true,
         colors = OutlinedTextFieldDefaults.colors(

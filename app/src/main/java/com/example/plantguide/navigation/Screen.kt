@@ -19,4 +19,5 @@ sealed class Screen(val route:String) {
             else "camera_screen?plantName=${Uri.encode(plantName)}"
     }
     object PhotoAnalysisDetailScreen : Screen("photo_analysis_detail")
+    object MyNotesScreen: Screen("my_notes_screen")
 }

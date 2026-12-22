@@ -23,9 +23,84 @@ import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.vector.PathParser
 
 private val WaveGreen = Color(0xFF6F8F5F)
 
+private const val GENISLIK = 1568f
+private const val YUKSEKLIK = 760f
+
+// En arkadaki açık dalga
+private const val ARKA = """
+    M45 260 C60 130 150 110 220 90 C310 40 430 25 530 70
+    C610 110 640 180 750 180 C870 180 930 110 1080 115
+    C1180 118 1240 75 1330 75 C1440 75 1540 140 1540 220
+    L1500 540 C1440 650 1340 715 1220 708 C1060 698 990 640 840 640
+    L200 640 C90 660 45 620 45 540 Z"""
+
+// Ortadaki katman
+private const val ORTA = """
+    M45 240 C50 160 130 115 250 120 C420 110 560 190 700 200
+    C820 210 880 160 980 158 C1120 155 1150 190 1300 180
+    C1420 175 1470 230 1465 300 L1450 540 C1440 620 1360 640 1250 640
+    L160 610 C80 600 45 560 45 480 Z"""
+
+// Öndeki yeşil şekil
+private const val ON = """
+    M95 235 C95 175 160 140 285 141 C460 142 590 212 740 212
+    C850 212 880 157 975 157 C1090 157 1130 205 1260 215
+    C1380 225 1450 270 1450 350 L1450 560 C1440 625 1370 655 1250 655
+    C1070 655 1000 614 840 614 L180 614 C130 614 95 575 95 520 Z"""
+
+@Composable
+fun WaveBg(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit = {}
+) {
+    val arka = remember { PathParser().parsePathString(ARKA).toPath() }
+    val orta = remember { PathParser().parsePathString(ORTA).toPath() }
+    val on = remember { PathParser().parsePathString(ON).toPath() }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .aspectRatio(GENISLIK / YUKSEKLIK)
+    ) {
+        Canvas(Modifier.matchParentSize()) {
+            withTransform({
+                scale(size.width / 1495f, size.height / 665f, pivot = Offset.Zero)
+                translate(left = -45f, top = -45f)
+            }) {
+                drawPath(arka, Color(0xFFC7CFB2), alpha = 0.3f)
+                drawPath(orta, Color(0xFFB8C3A2), alpha = 0.5f)
+                drawPath(
+                    path = on,
+                    brush = Brush.linearGradient(
+                        0f to Color(0xFF93A380),
+                        0.45f to Color(0xFFA8B694),
+                        1f to Color(0xFFCBD2B8),
+                        start = Offset(95f, 655f),
+                        end = Offset(1450f, 141f)
+                    )
+                )
+            }
+        }
+        content()
+    }
+}
 @Composable
 fun WaveDecoration(modifier: Modifier = Modifier, color: Color = WaveGreen) {
     Canvas(modifier) {

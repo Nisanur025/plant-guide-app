@@ -101,7 +101,7 @@ fun MyPlantsScreen(onPlantClick : (String) -> Unit = {}) {
                 val filteredPlants = FakePlants.filter { plant ->
                     plant.name.contains(query.trim(), ignoreCase = true) && selectedFilter.matches(plant)
                 }
-                SearchField(query = query, onQueryChange = { query = it} )
+                SearchField(query = query, onQueryChange = { query = it}, "Bitki ara...")
                 Spacer(Modifier.height(10.dp))
                 FilterChipRow(selectedFilter = selectedFilter, onFilterChange = { selectedFilter = it })
 
