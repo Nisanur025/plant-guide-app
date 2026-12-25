@@ -54,6 +54,7 @@ import com.example.plantguide.ui.screens.plantdetail.components.CameraScreen
 import com.example.plantguide.ui.screens.plantingcalendar.PlantingCalendar
 import com.example.plantguide.ui.screens.profile.ProfileScreen
 import com.example.plantguide.ui.screens.settings.SettingsScreen
+import com.example.plantguide.ui.screens.splashscreen.SplashScreen
 import com.example.plantguide.ui.theme.PlantGuideTheme
 import kotlinx.coroutines.launch
 
@@ -106,8 +107,10 @@ fun MainScreen() {
 
     val isAssistantWithPendingPhoto =
         currentRoute == Screen.AssistantScreen.route && currentEntryCapturedImage != null
+    val isSplashRoute = currentRoute == Screen.SplashScreen.route
 
-    val hideBottomBar = isCameraRoute ||
+    val hideBottomBar = isSplashRoute ||
+            isCameraRoute ||
             isDetailProcessing ||
             pendingPhotoAfterCamera ||
             isAssistantWithPendingPhoto ||
@@ -142,7 +145,7 @@ fun MainScreen() {
         Box(modifier = Modifier.fillMaxSize()) {
             NavHost(
                 navController = navController,
-                startDestination = Screen.HomeScreen.route,
+                startDestination = Screen.SplashScreen.route,
                 modifier = Modifier.fillMaxSize(),
                 enterTransition = {
                     fadeIn(tween(700, easing = FastOutSlowInEasing)) +
@@ -319,6 +322,19 @@ fun MainScreen() {
                     Box(screenModifier) {
                         PlantingCalendar(onBack = { navController.popBackStack() })
                     }
+                }
+                composable(Screen.SplashScreen.route) {
+                    SplashScreen(
+                        modifier = Modifier.fillMaxSize(),
+                        onFinished = {
+                            navController.navigate(Screen.HomeScreen.route) {
+                                popUpTo(Screen.SplashScreen.route) {
+                                    inclusive = true
+                                }
+                                launchSingleTop = true
+                            }
+                        }
+                    )
                 }
             }
         }
