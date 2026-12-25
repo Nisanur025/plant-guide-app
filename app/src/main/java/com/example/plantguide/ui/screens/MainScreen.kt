@@ -48,6 +48,7 @@ import com.example.plantguide.ui.screens.home.HomeScreen
 import com.example.plantguide.ui.screens.mynotes.MyNotesScreen
 import com.example.plantguide.ui.screens.myplants.MyPlantsScreen
 import com.example.plantguide.ui.screens.notification.NotificationScreen
+import com.example.plantguide.ui.screens.onboarding.OnBoardingScreen
 import com.example.plantguide.ui.screens.photoanalysis.PhotoAnalysisDetailScreen
 import com.example.plantguide.ui.screens.plantdetail.PlantDetailScreen
 import com.example.plantguide.ui.screens.plantdetail.components.CameraScreen
@@ -108,8 +109,10 @@ fun MainScreen() {
     val isAssistantWithPendingPhoto =
         currentRoute == Screen.AssistantScreen.route && currentEntryCapturedImage != null
     val isSplashRoute = currentRoute == Screen.SplashScreen.route
+    val isOnBoardingRoute = currentRoute == Screen.OnBoardingScreen.route
 
     val hideBottomBar = isSplashRoute ||
+            isOnBoardingRoute ||
             isCameraRoute ||
             isDetailProcessing ||
             pendingPhotoAfterCamera ||
@@ -144,10 +147,7 @@ fun MainScreen() {
 
         Box(modifier = Modifier.fillMaxSize()) {
             NavHost(
-                navController = navController,
-                startDestination = Screen.SplashScreen.route,
-                modifier = Modifier.fillMaxSize(),
-                enterTransition = {
+                navController, Screen.SplashScreen.route, Modifier.fillMaxSize(), enterTransition = {
                     fadeIn(tween(700, easing = FastOutSlowInEasing)) +
                             scaleIn(tween(700, easing = FastOutSlowInEasing), initialScale = 0.88f)
                 },
@@ -327,13 +327,24 @@ fun MainScreen() {
                     SplashScreen(
                         modifier = Modifier.fillMaxSize(),
                         onFinished = {
-                            navController.navigate(Screen.HomeScreen.route) {
-                                popUpTo(Screen.SplashScreen.route) {
-                                    inclusive = true
-                                }
+                            navController.navigate(Screen.OnBoardingScreen.route) {
+                                popUpTo(Screen.SplashScreen.route) { inclusive = true }
                                 launchSingleTop = true
                             }
                         }
+                    )
+                }
+                composable(Screen.OnBoardingScreen.route) {
+                    val goHome: () -> Unit = {
+                        navController.navigate(Screen.HomeScreen.route) {
+                            popUpTo(Screen.OnBoardingScreen.route) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+
+                    OnBoardingScreen(
+                        onSkipClick = goHome,
+                        onFinished = goHome
                     )
                 }
             }

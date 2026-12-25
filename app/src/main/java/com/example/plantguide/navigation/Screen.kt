@@ -22,4 +22,5 @@ sealed class Screen(val route:String) {
     object MyNotesScreen: Screen("my_notes_screen")
     object PlantingCalendar: Screen("planting_calendar")
     object SplashScreen: Screen("splash_screen")
+    object OnBoardingScreen: Screen("onboarding_screen")
 }
