@@ -11,6 +11,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -20,6 +21,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -45,6 +47,7 @@ import com.example.plantguide.ui.screens.assistant.components.copyUriToCacheFile
 import com.example.plantguide.ui.screens.assistant.sampleMessages
 import com.example.plantguide.ui.screens.calendar.CalendarScreen
 import com.example.plantguide.ui.screens.home.HomeScreen
+import com.example.plantguide.ui.screens.login.LoginScreen
 import com.example.plantguide.ui.screens.mynotes.MyNotesScreen
 import com.example.plantguide.ui.screens.myplants.MyPlantsScreen
 import com.example.plantguide.ui.screens.notification.NotificationScreen
@@ -85,6 +88,9 @@ fun MainScreen() {
 
     var pendingPhotoAfterCamera by remember { mutableStateOf(false) }
     var isDetailProcessing by remember { mutableStateOf(false) }
+    var loginEmail by rememberSaveable { mutableStateOf("") }
+    var loginPassword by rememberSaveable { mutableStateOf("") }
+    var loginPasswordVisible by rememberSaveable { mutableStateOf(false) }
 
     DisposableEffect(navController) {
         val listener = NavController.OnDestinationChangedListener { _, destination: NavDestination, _ ->
@@ -110,9 +116,12 @@ fun MainScreen() {
         currentRoute == Screen.AssistantScreen.route && currentEntryCapturedImage != null
     val isSplashRoute = currentRoute == Screen.SplashScreen.route
     val isOnBoardingRoute = currentRoute == Screen.OnBoardingScreen.route
+    val isLoginRoute = currentRoute == Screen.LoginScreen.route
+
 
     val hideBottomBar = isSplashRoute ||
             isOnBoardingRoute ||
+            isLoginRoute ||
             isCameraRoute ||
             isDetailProcessing ||
             pendingPhotoAfterCamera ||
@@ -336,7 +345,7 @@ fun MainScreen() {
                 }
                 composable(Screen.OnBoardingScreen.route) {
                     val goHome: () -> Unit = {
-                        navController.navigate(Screen.HomeScreen.route) {
+                        navController.navigate(Screen.LoginScreen.route) {
                             popUpTo(Screen.OnBoardingScreen.route) { inclusive = true }
                             launchSingleTop = true
                         }
@@ -345,6 +354,18 @@ fun MainScreen() {
                     OnBoardingScreen(
                         onSkipClick = goHome,
                         onFinished = goHome
+                    )
+                }
+
+
+                composable(Screen.LoginScreen.route) {
+                    var email by rememberSaveable { mutableStateOf("") }
+                    val passwordState = rememberTextFieldState()
+
+                    LoginScreen(
+                        email = email,
+                        onEmailChange = { email = it },
+                        passwordState = passwordState
                     )
                 }
             }
