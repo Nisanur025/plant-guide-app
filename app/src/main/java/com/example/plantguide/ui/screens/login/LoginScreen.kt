@@ -1,6 +1,7 @@
 package com.example.plantguide.ui.screens.login
 
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,16 +10,23 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,6 +47,7 @@ import com.example.plantguide.R
 import com.example.plantguide.ui.components.BotanicalDecoration
 import com.example.plantguide.ui.components.PlantGuideOutlinedTextField
 import com.example.plantguide.ui.components.PlantGuideSecureTextField
+import com.example.plantguide.ui.theme.CreamBg
 import com.example.plantguide.ui.theme.DarkGreen
 import com.example.plantguide.ui.theme.LeafGreen
 import com.example.plantguide.ui.theme.PoppinsFamily
@@ -48,18 +57,26 @@ fun LoginScreen(
     email: String,
     onEmailChange: (String) -> Unit,
     passwordState: TextFieldState,
-    onForgotPasswordClick : () -> Unit = {}
+    onForgotPasswordClick : () -> Unit = {},
+    onRegisterClick:() -> Unit = {}
 ) {
     val rememberMe = remember { mutableStateOf(false) }
 
-    Box(Modifier.fillMaxSize()) {
-
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+    ) {
         LoginBackgroundDecorations(Modifier.matchParentSize())
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -152,7 +169,7 @@ fun LoginScreen(
                     fontFamily = PoppinsFamily,
                     fontSize = 15.sp
                 )
-                TextButton(onClick = { /* Kayıt olma */ }) {
+                TextButton(onClick = { onRegisterClick() }) {
                     Text(
                         "Kayıt Ol",
                         color = DarkGreen,

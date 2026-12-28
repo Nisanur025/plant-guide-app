@@ -25,4 +25,5 @@ sealed class Screen(val route:String) {
     object OnBoardingScreen: Screen("onboarding_screen")
     object LoginScreen: Screen("login_screen")
     object ForgotPasswordScreen: Screen("forgot_password_screen")
+    object RegisterScreen: Screen("register_screen")
 }

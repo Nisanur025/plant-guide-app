@@ -1,6 +1,7 @@
 package com.example.plantguide.ui.screens.forgotpassword
 
 import android.util.Patterns
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,8 +9,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,19 +63,21 @@ fun ForgotPassword(
         mesaj = when {
             adres.isEmpty() -> "Lütfen e-posta adresini giriniz."
             hataVar -> "Geçerli bir e-posta adresi giriniz."
-            else -> "Bağlantı gönderildi. E-postanızı kutunu kontrol ediniz."
+            else -> "Bağlantı gönderildi. E-posta kutunuzu kontrol ediniz."
         }
         if (!hataVar) onSendClick()
     }
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize()
+        .background(MaterialTheme.colorScheme.background)) {
         ForgotPasswordBgDeco(Modifier.matchParentSize())
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .systemBarsPadding()
+                .statusBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
                 .padding(horizontal = 24.dp),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally

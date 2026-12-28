@@ -11,6 +11,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -59,6 +60,7 @@ import com.example.plantguide.ui.screens.plantdetail.PlantDetailScreen
 import com.example.plantguide.ui.screens.plantdetail.components.CameraScreen
 import com.example.plantguide.ui.screens.plantingcalendar.PlantingCalendar
 import com.example.plantguide.ui.screens.profile.ProfileScreen
+import com.example.plantguide.ui.screens.register.RegisterScreen
 import com.example.plantguide.ui.screens.settings.SettingsScreen
 import com.example.plantguide.ui.screens.splashscreen.SplashScreen
 import com.example.plantguide.ui.theme.PlantGuideTheme
@@ -92,11 +94,12 @@ fun MainScreen() {
     var isDetailProcessing by remember { mutableStateOf(false) }
 
     DisposableEffect(navController) {
-        val listener = NavController.OnDestinationChangedListener { _, destination: NavDestination, _ ->
-            if (destination.route?.startsWith("camera_screen") == true) {
-                pendingPhotoAfterCamera = false
+        val listener =
+            NavController.OnDestinationChangedListener { _, destination: NavDestination, _ ->
+                if (destination.route?.startsWith("camera_screen") == true) {
+                    pendingPhotoAfterCamera = false
+                }
             }
-        }
         navController.addOnDestinationChangedListener(listener)
         onDispose {
             navController.removeOnDestinationChangedListener(listener)
@@ -117,10 +120,12 @@ fun MainScreen() {
     val isOnBoardingRoute = currentRoute == Screen.OnBoardingScreen.route
     val isLoginRoute = currentRoute == Screen.LoginScreen.route
     val isForgotPasswordRoute = currentRoute == Screen.ForgotPasswordScreen.route
+    val isRegisterRoute = currentRoute == Screen.RegisterScreen.route
 
     val hideBottomBar = isSplashRoute ||
             isOnBoardingRoute ||
             isLoginRoute ||
+            isRegisterRoute ||
             isForgotPasswordRoute ||
             isCameraRoute ||
             isDetailProcessing ||
@@ -156,7 +161,10 @@ fun MainScreen() {
 
         Box(modifier = Modifier.fillMaxSize()) {
             NavHost(
-                navController, Screen.SplashScreen.route, Modifier.fillMaxSize(), enterTransition = {
+                navController,
+                Screen.SplashScreen.route,
+                Modifier.fillMaxSize(),
+                enterTransition = {
                     fadeIn(tween(700, easing = FastOutSlowInEasing)) +
                             scaleIn(tween(700, easing = FastOutSlowInEasing), initialScale = 0.88f)
                 },
@@ -176,8 +184,18 @@ fun MainScreen() {
                         HomeScreen(
                             onNotificationClick = { navController.navigate(Screen.NotificationScreen.route) },
                             onOpenCamera = { navController.navigate(Screen.CameraScreen.createRoute()) },
-                            onCalendarClick = { navigateToTab(navController, Screen.CalendarScreen.route) },
-                            onPlantingCalendarClick = { navigateToTab(navController, Screen.PlantingCalendar.route) },
+                            onCalendarClick = {
+                                navigateToTab(
+                                    navController,
+                                    Screen.CalendarScreen.route
+                                )
+                            },
+                            onPlantingCalendarClick = {
+                                navigateToTab(
+                                    navController,
+                                    Screen.PlantingCalendar.route
+                                )
+                            },
                             onJournalClick = { navController.navigate(Screen.MyNotesScreen.route) }
                         )
                     }
@@ -217,7 +235,12 @@ fun MainScreen() {
                 composable(Screen.ProfileScreen.route) {
                     Box(screenModifier) {
                         ProfileScreen(
-                            onAssistantClick = { navigateToTab(navController, Screen.AssistantScreen.route) },
+                            onAssistantClick = {
+                                navigateToTab(
+                                    navController,
+                                    Screen.AssistantScreen.route
+                                )
+                            },
                             onSettingsClick = { navController.navigate(Screen.SettingsScreen.route) }
                         )
                     }
@@ -240,7 +263,8 @@ fun MainScreen() {
                         .getStateFlow<String?>(KEY_CAPTURED_IMAGE, null)
                         .collectAsState()
 
-                    val isDetailFullScreen = isDetailProcessing || captured != null || pendingPhotoAfterCamera
+                    val isDetailFullScreen =
+                        isDetailProcessing || captured != null || pendingPhotoAfterCamera
 
                     Box(
                         modifier = if (isDetailFullScreen) {
@@ -257,7 +281,7 @@ fun MainScreen() {
                                 pendingPhotoAfterCamera = false
                             },
                             onProcessingChanged = { processing -> isDetailProcessing = processing },
-                            onBack =  dropUnlessResumed{
+                            onBack = dropUnlessResumed {
                                 pendingPhotoAfterCamera = false
                                 isDetailProcessing = false
                                 navController.popBackStack()
@@ -283,7 +307,10 @@ fun MainScreen() {
                     ),
                     enterTransition = {
                         fadeIn(tween(700, easing = FastOutSlowInEasing)) +
-                                scaleIn(tween(700, easing = FastOutSlowInEasing), initialScale = 0.88f)
+                                scaleIn(
+                                    tween(700, easing = FastOutSlowInEasing),
+                                    initialScale = 0.88f
+                                )
                     },
                     popExitTransition = {
                         fadeOut(tween(500, easing = FastOutSlowInEasing))
@@ -322,12 +349,12 @@ fun MainScreen() {
                         PhotoAnalysisDetailScreen(onBack = dropUnlessResumed { navController.popBackStack() })
                     }
                 }
-                composable(Screen.MyNotesScreen.route){
+                composable(Screen.MyNotesScreen.route) {
                     Box(screenModifier) {
                         MyNotesScreen(onBack = dropUnlessResumed { navController.popBackStack() })
                     }
                 }
-                composable(Screen.PlantingCalendar.route){
+                composable(Screen.PlantingCalendar.route) {
                     Box(screenModifier) {
                         PlantingCalendar(onBack = dropUnlessResumed { navController.popBackStack() })
                     }
@@ -366,16 +393,35 @@ fun MainScreen() {
                         email = email,
                         onEmailChange = { email = it },
                         passwordState = passwordState,
-                        onForgotPasswordClick = { navController.navigate(Screen.ForgotPasswordScreen.route) }
+                        onForgotPasswordClick = { navController.navigate(Screen.ForgotPasswordScreen.route) },
+                        onRegisterClick = { navController.navigate(Screen.RegisterScreen.route) }
                     )
                 }
 
-                composable(Screen.ForgotPasswordScreen.route){
+                composable(Screen.ForgotPasswordScreen.route) {
                     var email by rememberSaveable { mutableStateOf("") }
                     ForgotPassword(
                         email = email,
                         onEmailChange = { email = it },
                         onBack = dropUnlessResumed { navController.popBackStack() }
+                    )
+                }
+
+                composable(Screen.RegisterScreen.route) {
+                    var nameSurname by rememberSaveable { mutableStateOf("") }
+                    var email by rememberSaveable { mutableStateOf("") }
+                    val passwordState = remember { TextFieldState() }
+                    val passwordAgainState = remember { TextFieldState() }
+
+                    RegisterScreen(
+                        nameSurname = nameSurname,
+                        email = email,
+                        passwordState = passwordState,
+                        passwordAgainState = passwordAgainState,
+                        onNameSurnameChange = { nameSurname = it },
+                        onEmailChange = { email = it },
+                        onLoginClick = {navController.navigate(Screen.LoginScreen.route)},
+                                onRegisterClick = { /* kayıt işlemi */ }
                     )
                 }
             }
@@ -425,6 +471,7 @@ private fun navigateToTab(navController: NavController, route: String) {
         }
     }
 }
+
 @RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true)
 @Composable
