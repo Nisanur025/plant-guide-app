@@ -1,6 +1,6 @@
 package com.example.plantguide.ui.screens.login
 
-import androidx.compose.foundation.Image
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
@@ -29,9 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -40,13 +37,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.plantguide.R
 import com.example.plantguide.ui.components.BotanicalDecoration
-import com.example.plantguide.ui.components.HandDrawHalfWave
-import com.example.plantguide.ui.components.HandDrawWaveHeart
 import com.example.plantguide.ui.components.PlantGuideOutlinedTextField
 import com.example.plantguide.ui.components.PlantGuideSecureTextField
 import com.example.plantguide.ui.theme.DarkGreen
 import com.example.plantguide.ui.theme.LeafGreen
-import com.example.plantguide.ui.theme.LoraFontFamily
 import com.example.plantguide.ui.theme.PoppinsFamily
 
 @Composable
@@ -54,6 +48,7 @@ fun LoginScreen(
     email: String,
     onEmailChange: (String) -> Unit,
     passwordState: TextFieldState,
+    onForgotPasswordClick : () -> Unit = {}
 ) {
     val rememberMe = remember { mutableStateOf(false) }
 
@@ -68,44 +63,8 @@ fun LoginScreen(
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(Modifier.height(35.dp))
-            Image(
-                painter = painterResource(R.drawable.ic_logo),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(150.dp)
-                    .clip(RoundedCornerShape(30.dp)),
-                contentScale = ContentScale.Crop,
-            )
-            Spacer(Modifier.height(15.dp))
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                HandDrawWaveHeart(width = 220.dp, height = 26.dp)
-                HandDrawHalfWave(
-                    modifier = Modifier.offset(y = (-15).dp),
-                    width = 220.dp,
-                    height = 26.dp,
-                    visibleFraction = 0.85f
-                )
-            }
-
-            Spacer(Modifier.height(18.dp))
-
-            Text(
-                text = "Hoş Geldiniz!",
-                fontFamily = LoraFontFamily,
-                fontSize = 24.sp,
-                color = DarkGreen,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            Text(
-                text = "Senin bahçen, senin ritmin.",
-                fontFamily = PoppinsFamily,
-                fontSize = 15.sp,
-                color = LeafGreen,
-            )
+            HeroSection("Hoş Geldiniz!",
+                "Senin bahçen, senin ritmin.")
 
             PlantGuideOutlinedTextField(
                 value = email,
@@ -150,7 +109,7 @@ fun LoginScreen(
 
                 Spacer(Modifier.weight(1f))
 
-                TextButton(onClick = { /* Şifre sıfırlama */ }) {
+                TextButton(onClick = { onForgotPasswordClick()}) {
                     Text(
                         "Şifremi Unuttum",
                         color = DarkGreen,
