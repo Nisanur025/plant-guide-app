@@ -59,7 +59,8 @@ fun LoginScreen(
     passwordState: TextFieldState,
     onForgotPasswordClick : () -> Unit = {},
     onRegisterClick:() -> Unit = {},
-    onLoginClick:()-> Unit = {}
+    onLoginClick:()-> Unit = {},
+    sunucuMesaji: String = ""
 ) {
     val rememberMe = remember { mutableStateOf(false) }
 
@@ -138,6 +139,9 @@ fun LoginScreen(
             }
 
             Spacer(Modifier.height(16.dp))
+            if (sunucuMesaji.isNotEmpty()) {
+                Text(sunucuMesaji, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+            }
             Button(
                 onClick = {
                     onLoginClick()

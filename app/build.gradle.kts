@@ -1,6 +1,12 @@
+import java.util.Properties
+
+val localProps = Properties().apply{
+    load(rootProject.file("local.properties").inputStream())
+}
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    kotlin("plugin.serialization") version "2.4.21"
 }
 
 android {
@@ -19,6 +25,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "SUPABASE_URL", "\"${localProps.getProperty("SUPABASE_URL")}\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"${localProps.getProperty("SUPABASE_KEY")}\"")
     }
 
     buildTypes {
@@ -87,4 +95,10 @@ dependencies {
         "androidx.lifecycle:lifecycle-runtime-compose:${lifecycleVersion}"
     )
     implementation("androidx.camera:camera-view:${cameraxVersion}")
+
+    // supabase
+    implementation(platform("io.github.jan-tennert.supabase:bom:3.9.0"))
+    implementation("io.github.jan-tennert.supabase:auth-kt")
+    implementation("io.github.jan-tennert.supabase:postgrest-kt")
+    implementation("io.ktor:ktor-client-okhttp:3.6.0")
 }

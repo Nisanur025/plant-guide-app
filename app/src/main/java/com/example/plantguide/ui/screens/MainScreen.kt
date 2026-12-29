@@ -1,6 +1,7 @@
 package com.example.plantguide.ui.screens
 
 import android.os.Build
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
@@ -31,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
@@ -40,6 +42,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.plantguide.AuthViewModel
 import com.example.plantguide.R
 import com.example.plantguide.model.NavItem
 import com.example.plantguide.navigation.Screen
@@ -66,6 +69,7 @@ import com.example.plantguide.ui.screens.register.RegisterScreen
 import com.example.plantguide.ui.screens.settings.SettingsScreen
 import com.example.plantguide.ui.screens.splashscreen.SplashScreen
 import com.example.plantguide.ui.theme.PlantGuideTheme
+import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -406,14 +410,22 @@ fun MainScreen() {
                 composable(Screen.LoginScreen.route) {
                     var email by rememberSaveable { mutableStateOf("") }
                     val passwordState = rememberTextFieldState()
+                    val authViewModel: AuthViewModel = viewModel()
 
                     LoginScreen(
                         email = email,
                         onEmailChange = { email = it },
                         passwordState = passwordState,
+                        sunucuMesaji = authViewModel.message,
                         onForgotPasswordClick = { navController.navigate(Screen.ForgotPasswordScreen.route) },
                         onRegisterClick = { navController.navigate(Screen.RegisterScreen.route) },
-                        onLoginClick = { navController.navigate(Screen.HomeScreen.route) }
+                        onLoginClick = {
+                            authViewModel.signIn(email, passwordState.text.toString()) {
+                                navController.navigate(Screen.HomeScreen.route) {
+                                    popUpTo(Screen.LoginScreen.route) { inclusive = true }
+                                }
+                            }
+                        }
                     )
                 }
 
@@ -431,6 +443,8 @@ fun MainScreen() {
                     var email by rememberSaveable { mutableStateOf("") }
                     val passwordState = remember { TextFieldState() }
                     val passwordAgainState = remember { TextFieldState() }
+                    val authViewModel: AuthViewModel = viewModel()
+                    val context = LocalContext.current
 
                     RegisterScreen(
                         nameSurname = nameSurname,
@@ -440,7 +454,15 @@ fun MainScreen() {
                         onNameSurnameChange = { nameSurname = it },
                         onEmailChange = { email = it },
                         onLoginClick = { navController.navigate(Screen.LoginScreen.route) },
-                        onRegisterClick = { /* kayıt işlemi */ }
+                        serverMessage = authViewModel.message,
+                        onRegisterClick = {
+                            authViewModel.signUp(nameSurname, email, passwordState.text.toString()) {
+                                Toast.makeText(context, "Kayıt başarılı, giriş yapabilirsin.", Toast.LENGTH_SHORT).show()
+                                navController.navigate(Screen.LoginScreen.route) {
+                                    popUpTo(Screen.LoginScreen.route) { inclusive = true }
+                                }
+                            }
+                        }
                     )
                 }
             }

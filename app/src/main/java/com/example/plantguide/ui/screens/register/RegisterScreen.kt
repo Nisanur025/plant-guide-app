@@ -43,7 +43,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.plantguide.R
@@ -63,17 +62,18 @@ fun RegisterScreen(
     passwordState: TextFieldState,
     passwordAgainState: TextFieldState,
     onEmailChange: (String) -> Unit,
-    onLoginClick : () -> Unit = {},
+    onLoginClick: () -> Unit = {},
     onRegisterClick: () -> Unit = {},
-    onNameSurnameChange: (String) -> Unit = {}
+    onNameSurnameChange: (String) -> Unit = {},
+    serverMessage: String = ""
 ) {
     val password = passwordState.text.toString()
     val passwordAgain = passwordAgainState.text.toString()
     val sifrelerFarkli = passwordAgain.isNotEmpty() && password != passwordAgain
-    var mesaj by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
     val showbutton = remember { BringIntoViewRequester() }
     var tekrarOdakli by remember { mutableStateOf(false) }
-    val keyboardHeight= WindowInsets.ime.getBottom(LocalDensity.current)
+    val keyboardHeight = WindowInsets.ime.getBottom(LocalDensity.current)
 
     LaunchedEffect(tekrarOdakli, keyboardHeight) {
         if (tekrarOdakli && keyboardHeight > 0) {
@@ -81,7 +81,7 @@ fun RegisterScreen(
         }
     }
     LaunchedEffect(nameSurname, email, password, passwordAgain) {
-        mesaj = ""
+        message = ""
     }
     Box(
         Modifier
@@ -164,24 +164,28 @@ fun RegisterScreen(
                     color = MaterialTheme.colorScheme.error,
                     fontSize = 13.sp
                 )
-            } else if (mesaj.isNotEmpty()) {
-                Text(mesaj, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+            } else if (message.isNotEmpty()) {
+                Text(message, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
             }
 
+            if (serverMessage.isNotEmpty()) {
+                Text(serverMessage, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+            }
             Button(
                 onClick = {
-                    mesaj = when {
+                    message = when {
                         nameSurname.isBlank() -> "Ad soyad boş bırakılamaz."
                         email.isBlank() -> "E-posta adresi boş bırakılamaz."
                         !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() ->
                             "Geçerli bir e-posta adresi giriniz."
+
                         password.isBlank() -> "Şifre boş bırakılamaz."
                         password.length < 6 -> "Şifre en az 6 karakter olmalı."
                         passwordAgain.isBlank() -> "Şifre tekrar boş bırakılamaz."
                         password != passwordAgain -> "Şifreler eşleşmiyor."
                         else -> ""
                     }
-                    if (mesaj.isEmpty()) onRegisterClick()
+                    if (message.isEmpty()) onRegisterClick()
                 },
                 modifier = Modifier
                     .bringIntoViewRequester(showbutton)
