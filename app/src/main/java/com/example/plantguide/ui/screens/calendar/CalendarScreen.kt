@@ -66,7 +66,9 @@ import kotlin.math.roundToInt
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun CalendarScreen() {
+fun CalendarScreen(
+    onPlantCaringClick : () -> Unit = {}
+) {
 
     var month by remember {
         mutableStateOf(YearMonth.now())
@@ -256,9 +258,8 @@ fun CalendarScreen() {
 
                                     // BİTKİ BAKIM NOTLARI KARTI
                                     PlantNotesCard(
-                                        date = today,
                                         onClick = {
-                                            /* bakım notları ekranına git */
+                                            onPlantCaringClick()
                                         }
                                     )
 

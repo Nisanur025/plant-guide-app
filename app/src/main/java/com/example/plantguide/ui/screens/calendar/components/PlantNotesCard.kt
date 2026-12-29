@@ -34,7 +34,9 @@ import com.example.plantguide.ui.theme.HoneyEnd
 import com.example.plantguide.ui.theme.HoneyIcon
 import com.example.plantguide.ui.theme.HoneyIconBg
 import com.example.plantguide.ui.theme.HoneyStart
+import com.example.plantguide.ui.theme.LoraFontFamily
 import com.example.plantguide.ui.theme.MutedText
+import com.example.plantguide.ui.theme.PoppinsFamily
 import com.example.plantguide.ui.theme.TextDark
 import java.time.LocalDate
 
@@ -49,7 +51,6 @@ private val CalendarNotesCardGradient = Brush.linearGradient(
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun PlantNotesCard(
-    date: LocalDate,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     illustrationRes: Int = R.drawable.ic_plant_note
@@ -81,13 +82,15 @@ fun PlantNotesCard(
                 Text(
                     text = "Bakım Notların",
                     fontSize = 17.sp,
+                    color = TextDark,
                     fontWeight = FontWeight.Bold,
-                    color = TextDark
+                    fontFamily = LoraFontFamily
                 )
                 Text(
                     text = "Yeşilin günlüğünü sen tut.",
                     fontSize = 13.sp,
-                    color = MutedText
+                    color = MutedText,
+                    fontFamily = PoppinsFamily
                 )
             }
 

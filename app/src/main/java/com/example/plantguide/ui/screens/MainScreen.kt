@@ -3,6 +3,8 @@ package com.example.plantguide.ui.screens
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -121,13 +123,16 @@ fun MainScreen() {
     val isLoginRoute = currentRoute == Screen.LoginScreen.route
     val isForgotPasswordRoute = currentRoute == Screen.ForgotPasswordScreen.route
     val isRegisterRoute = currentRoute == Screen.RegisterScreen.route
-
+    val isNotificationRoute = currentRoute == Screen.NotificationScreen.route
+    val isSettingRoute = currentRoute == Screen.SettingsScreen.route
     val hideBottomBar = isSplashRoute ||
             isOnBoardingRoute ||
             isLoginRoute ||
             isRegisterRoute ||
+            isNotificationRoute ||
             isForgotPasswordRoute ||
             isCameraRoute ||
+            isSettingRoute ||
             isDetailProcessing ||
             pendingPhotoAfterCamera ||
             isAssistantWithPendingPhoto ||
@@ -139,7 +144,11 @@ fun MainScreen() {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            if (!hideBottomBar) {
+            AnimatedVisibility(
+                visible = !hideBottomBar,
+                enter = fadeIn(tween(700, easing = FastOutSlowInEasing)),
+                exit = ExitTransition.None
+            ) {
                 CustomBottomBar(
                     items = items,
                     selectedIndex = selectedIndex,
@@ -230,7 +239,16 @@ fun MainScreen() {
                     )
                 }
                 composable(Screen.CalendarScreen.route) {
-                    Box(screenModifier) { CalendarScreen() }
+                    Box(screenModifier) {
+                        CalendarScreen(
+                            onPlantCaringClick = {
+                                navigateToTab(
+                                    navController,
+                                    Screen.MyPlantsScreen.route
+                                )
+                            }
+                        )
+                    }
                 }
                 composable(Screen.ProfileScreen.route) {
                     Box(screenModifier) {
@@ -394,7 +412,8 @@ fun MainScreen() {
                         onEmailChange = { email = it },
                         passwordState = passwordState,
                         onForgotPasswordClick = { navController.navigate(Screen.ForgotPasswordScreen.route) },
-                        onRegisterClick = { navController.navigate(Screen.RegisterScreen.route) }
+                        onRegisterClick = { navController.navigate(Screen.RegisterScreen.route) },
+                        onLoginClick = { navController.navigate(Screen.HomeScreen.route) }
                     )
                 }
 
@@ -420,8 +439,8 @@ fun MainScreen() {
                         passwordAgainState = passwordAgainState,
                         onNameSurnameChange = { nameSurname = it },
                         onEmailChange = { email = it },
-                        onLoginClick = {navController.navigate(Screen.LoginScreen.route)},
-                                onRegisterClick = { /* kayıt işlemi */ }
+                        onLoginClick = { navController.navigate(Screen.LoginScreen.route) },
+                        onRegisterClick = { /* kayıt işlemi */ }
                     )
                 }
             }

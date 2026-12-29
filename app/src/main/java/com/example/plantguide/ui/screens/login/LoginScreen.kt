@@ -58,7 +58,8 @@ fun LoginScreen(
     onEmailChange: (String) -> Unit,
     passwordState: TextFieldState,
     onForgotPasswordClick : () -> Unit = {},
-    onRegisterClick:() -> Unit = {}
+    onRegisterClick:() -> Unit = {},
+    onLoginClick:()-> Unit = {}
 ) {
     val rememberMe = remember { mutableStateOf(false) }
 
@@ -138,7 +139,9 @@ fun LoginScreen(
 
             Spacer(Modifier.height(16.dp))
             Button(
-                onClick = { /* Giriş yapma */ },
+                onClick = {
+                    onLoginClick()
+                },
                 modifier = Modifier.fillMaxWidth()
                     .padding(10.dp),
                 shape = RoundedCornerShape(20.dp),

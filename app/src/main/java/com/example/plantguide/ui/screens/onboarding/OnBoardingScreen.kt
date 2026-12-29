@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -68,8 +70,9 @@ fun OnBoardingScreen(
                         fontSize = 14.sp,
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
+                            .clip(CircleShape)
                             .clickable(onClick = onSkipClick)
-                            .padding(12.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
                     )
                 }
             }
