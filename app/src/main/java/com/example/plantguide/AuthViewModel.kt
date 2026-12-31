@@ -62,7 +62,6 @@ class AuthViewModel : ViewModel() {
                     email = mail.trim()
                     password = sifre
                 }
-                supabase.auth.signOut()
                 message = ""
                 onSuccess()
             } catch (e: Exception) {

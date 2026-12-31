@@ -60,10 +60,10 @@ fun LoginScreen(
     onForgotPasswordClick : () -> Unit = {},
     onRegisterClick:() -> Unit = {},
     onLoginClick:()-> Unit = {},
-    sunucuMesaji: String = ""
+    sunucuMesaji: String = "",
+    rememberMe: Boolean = false,
+    onRememberMeChange: (Boolean) -> Unit = {},
 ) {
-    val rememberMe = remember { mutableStateOf(false) }
-
     Box(
         Modifier
             .fillMaxSize()
@@ -112,8 +112,8 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Checkbox(
-                    checked = rememberMe.value,
-                    onCheckedChange = { rememberMe.value = it },
+                    checked = rememberMe,
+                    onCheckedChange = onRememberMeChange,
                     colors = CheckboxDefaults.colors(
                         checkedColor = LeafGreen,
                         uncheckedColor = DarkGreen

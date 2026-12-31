@@ -1,5 +1,6 @@
 package com.example.plantguide.ui.screens
 
+import android.content.Context
 import android.os.Build
 import android.widget.Toast
 import androidx.annotation.RequiresApi
@@ -46,6 +47,7 @@ import com.example.plantguide.AuthViewModel
 import com.example.plantguide.R
 import com.example.plantguide.model.NavItem
 import com.example.plantguide.navigation.Screen
+import com.example.plantguide.supabase
 import com.example.plantguide.ui.components.CustomBottomBar
 import com.example.plantguide.ui.screens.assistant.AssistantScreen
 import com.example.plantguide.ui.screens.assistant.ChatMessage
@@ -144,7 +146,9 @@ fun MainScreen() {
 
     val activeTabRoute = resolveActiveTabRoute(currentRoute)
     val selectedIndex = items.indexOfFirst { it.route == activeTabRoute }
-
+    var rememberMe by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val prefs = context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
@@ -382,18 +386,43 @@ fun MainScreen() {
                     }
                 }
                 composable(Screen.SplashScreen.route) {
+                    val context = LocalContext.current
+                    val scope = rememberCoroutineScope()
+
                     SplashScreen(
                         modifier = Modifier.fillMaxSize(),
                         onFinished = {
-                            navController.navigate(Screen.OnBoardingScreen.route) {
-                                popUpTo(Screen.SplashScreen.route) { inclusive = true }
-                                launchSingleTop = true
+                            scope.launch {
+                                supabase.auth.awaitInitialization()
+                                val prefs = context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
+                                val rememberMe = prefs.getBoolean("remember_me", false)
+                                val onboardingDone = prefs.getBoolean("onboarding_done", false)
+                                val hasSession = supabase.auth.currentSessionOrNull() != null
+
+                                if (hasSession && !rememberMe) supabase.auth.clearSession()
+
+                                val target = when {
+                                    !onboardingDone -> Screen.OnBoardingScreen.route
+                                    hasSession && rememberMe -> Screen.HomeScreen.route
+                                    else -> Screen.LoginScreen.route
+                                }
+
+                                navController.navigate(target) {
+                                    popUpTo(Screen.SplashScreen.route) { inclusive = true }
+                                    launchSingleTop = true
+                                }
                             }
                         }
                     )
                 }
                 composable(Screen.OnBoardingScreen.route) {
-                    val goHome: () -> Unit = {
+                    val context = LocalContext.current
+                    val goLogin: () -> Unit = {
+                        context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
+                            .edit()
+                            .putBoolean("onboarding_done", true)
+                            .apply()
+
                         navController.navigate(Screen.LoginScreen.route) {
                             popUpTo(Screen.OnBoardingScreen.route) { inclusive = true }
                             launchSingleTop = true
@@ -401,8 +430,8 @@ fun MainScreen() {
                     }
 
                     OnBoardingScreen(
-                        onSkipClick = goHome,
-                        onFinished = goHome
+                        onSkipClick = goLogin,
+                        onFinished = goLogin
                     )
                 }
 
@@ -419,8 +448,11 @@ fun MainScreen() {
                         sunucuMesaji = authViewModel.message,
                         onForgotPasswordClick = { navController.navigate(Screen.ForgotPasswordScreen.route) },
                         onRegisterClick = { navController.navigate(Screen.RegisterScreen.route) },
+                        rememberMe = rememberMe,
+                        onRememberMeChange = { rememberMe = it },
                         onLoginClick = {
                             authViewModel.signIn(email, passwordState.text.toString()) {
+                                prefs.edit().putBoolean("remember_me", rememberMe).apply()
                                 navController.navigate(Screen.HomeScreen.route) {
                                     popUpTo(Screen.LoginScreen.route) { inclusive = true }
                                 }
