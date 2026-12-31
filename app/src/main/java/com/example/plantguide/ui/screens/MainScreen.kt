@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -44,6 +45,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.plantguide.AuthViewModel
+import com.example.plantguide.ProfileViewModel
 import com.example.plantguide.R
 import com.example.plantguide.model.NavItem
 import com.example.plantguide.navigation.Screen
@@ -259,8 +261,24 @@ fun MainScreen() {
                     }
                 }
                 composable(Screen.ProfileScreen.route) {
+                    val profileViewModel: ProfileViewModel = viewModel()
+                    val context = LocalContext.current
+
+                    LaunchedEffect(Unit) { profileViewModel.load() }
+
+                    LaunchedEffect(profileViewModel.message) {
+                        if (profileViewModel.message.isNotEmpty()) {
+                            Toast.makeText(context, profileViewModel.message, Toast.LENGTH_LONG)
+                                .show()
+                            profileViewModel.clearMessage()
+                        }
+                    }
+
                     Box(screenModifier) {
                         ProfileScreen(
+                            name = profileViewModel.name,
+                            email = profileViewModel.email,
+                            onSaveProfile = profileViewModel::save,
                             onAssistantClick = {
                                 navigateToTab(
                                     navController,
@@ -272,8 +290,33 @@ fun MainScreen() {
                     }
                 }
                 composable(Screen.SettingsScreen.route) {
+                    val scope = rememberCoroutineScope()
                     Box(screenModifier) {
-                        SettingsScreen(onBack = dropUnlessResumed { navController.popBackStack() })
+                        SettingsScreen(
+                            onBack = dropUnlessResumed {
+                                navController.popBackStack()
+                            },
+                            onLogout = {
+                                scope.launch{
+                                    try{
+                                        supabase.auth.signOut()
+                                    }catch(e : Exception){
+                                        // internet yoksa bile telefondaki oturumu sil
+                                        supabase.auth.clearSession()
+                                    }
+                                }
+                                prefs.edit().putBoolean("remember_me",false).apply()
+                                rememberMe = false
+                                assistantMessages.clear()
+                                assistantMessages.addAll(sampleMessages)
+
+                                navController.navigate(Screen.LoginScreen.route) {
+                                    popUpTo(navController.graph.id) { inclusive = true }
+                                }
+
+                                items.forEach { navController.clearBackStack(it.route) }
+                            }
+                        )
                     }
                 }
                 composable(Screen.NotificationScreen.route) {
@@ -394,7 +437,8 @@ fun MainScreen() {
                         onFinished = {
                             scope.launch {
                                 supabase.auth.awaitInitialization()
-                                val prefs = context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
+                                val prefs =
+                                    context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
                                 val rememberMe = prefs.getBoolean("remember_me", false)
                                 val onboardingDone = prefs.getBoolean("onboarding_done", false)
                                 val hasSession = supabase.auth.currentSessionOrNull() != null
@@ -488,8 +532,16 @@ fun MainScreen() {
                         onLoginClick = { navController.navigate(Screen.LoginScreen.route) },
                         serverMessage = authViewModel.message,
                         onRegisterClick = {
-                            authViewModel.signUp(nameSurname, email, passwordState.text.toString()) {
-                                Toast.makeText(context, "Kayıt başarılı, giriş yapabilirsin.", Toast.LENGTH_SHORT).show()
+                            authViewModel.signUp(
+                                nameSurname,
+                                email,
+                                passwordState.text.toString()
+                            ) {
+                                Toast.makeText(
+                                    context,
+                                    "Kayıt başarılı, giriş yapabilirsin.",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                                 navController.navigate(Screen.LoginScreen.route) {
                                     popUpTo(Screen.LoginScreen.route) { inclusive = true }
                                 }

@@ -45,11 +45,12 @@ import com.example.plantguide.ui.theme.PlantGuideTheme
 
 @Composable
 fun ProfileScreen(
+    name: String = "",
+    email: String = "",
+    onSaveProfile: (String, String) -> Unit = { _, _ -> },
     onAssistantClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {}
 ) {
-    var name by rememberSaveable { mutableStateOf("Nisanur Türkmen") }
-    var email by rememberSaveable { mutableStateOf("nisanur@gmail.com") }
     var avatarUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     var showEdit by rememberSaveable { mutableStateOf(false) }
     Surface(
@@ -107,7 +108,7 @@ fun ProfileScreen(
                         imageRes = R.drawable.leaf_2,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .offset(x = 45.dp, y =110.dp)
+                            .offset(x = 45.dp, y = 110.dp)
                             .height(100.dp)
                             .rotate(220f),
                         opacity = 0.45f
@@ -152,8 +153,7 @@ fun ProfileScreen(
                     avatarUri = avatarUri,
                     onDismiss = { showEdit = false },
                     onSave = { newName, newEmail, newUri ->
-                        name = newName
-                        email = newEmail
+                        onSaveProfile(newName, newEmail)
                         avatarUri = newUri
                     }
                 )
@@ -161,6 +161,7 @@ fun ProfileScreen(
         }
     }
 }
+
 @Preview
 @Composable
 fun ProfileScreenPreview() {
