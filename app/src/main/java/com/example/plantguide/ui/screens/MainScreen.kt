@@ -47,6 +47,7 @@ import androidx.navigation.navArgument
 import com.example.plantguide.AuthViewModel
 import com.example.plantguide.ProfileViewModel
 import com.example.plantguide.R
+import com.example.plantguide.data.TaskRepository
 import com.example.plantguide.model.NavItem
 import com.example.plantguide.navigation.Screen
 import com.example.plantguide.supabase
@@ -150,6 +151,20 @@ fun MainScreen() {
     val selectedIndex = items.indexOfFirst { it.route == activeTabRoute }
     var rememberMe by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
+    val taskError by TaskRepository.error.collectAsState()
+
+    LaunchedEffect(currentRoute) {
+        if (currentRoute == Screen.HomeScreen.route || currentRoute == Screen.CalendarScreen.route) {
+            TaskRepository.load()
+        }
+    }
+
+    LaunchedEffect(taskError) {
+        taskError?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            TaskRepository.clearError()
+        }
+    }
     val prefs = context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -308,6 +323,7 @@ fun MainScreen() {
                                 prefs.edit().putBoolean("remember_me",false).apply()
                                 rememberMe = false
                                 assistantMessages.clear()
+                                TaskRepository.clear()
                                 assistantMessages.addAll(sampleMessages)
 
                                 navController.navigate(Screen.LoginScreen.route) {

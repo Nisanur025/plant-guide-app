@@ -10,8 +10,6 @@ import com.example.plantguide.ui.screens.calendar.components.todayList
 import com.example.plantguide.ui.screens.calendar.components.todaySubtitle
 import com.example.plantguide.ui.screens.calendar.components.upcomingSubtitle
 import com.example.plantguide.ui.screens.home.data.TodoTask
-import com.example.plantguide.ui.screens.home.data.TodoType
-import com.example.plantguide.ui.theme.EventType
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -47,13 +45,7 @@ private fun GardenTask.toTodoTask(today: LocalDate) = TodoTask(
     id = id.toInt(),
     title = title,
     subtitle = if (date.isAfter(today)) upcomingSubtitle(today) else todaySubtitle(today),
-    type = type.toTodoType(),
+    type = type,
     time = time?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: "",
     isDone = isDone
 )
-
-private fun EventType.toTodoType(): TodoType = when (this) {
-    EventType.EKIM -> TodoType.HATIRLATMA
-    EventType.BAKIM -> TodoType.SULAMA
-    EventType.HASAT -> TodoType.YAKLASAN
-}

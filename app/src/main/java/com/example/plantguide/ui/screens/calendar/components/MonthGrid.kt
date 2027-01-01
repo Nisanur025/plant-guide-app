@@ -3,7 +3,6 @@ package com.example.plantguide.ui.screens.calendar.components
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.plantguide.ui.theme.BodyText
 import com.example.plantguide.ui.theme.CellBg
-import com.example.plantguide.ui.theme.CreamBg
 import com.example.plantguide.ui.theme.DarkGreen
 import com.example.plantguide.ui.theme.EventType
 import com.example.plantguide.ui.theme.LightGreen
@@ -89,7 +87,7 @@ fun DayCell(
             )
             .clip(shape)
             .background(bg)
-            .clickable(enabled = inCurrentMonth, onClick = onClick),
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -103,21 +101,16 @@ fun DayCell(
                 fontWeight = FontWeight.Bold
             )
             // nokta alanı
-            Row(
-                modifier = Modifier.height(5.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                events.take(3).forEach {
-                    Box(
-                        Modifier
-                            .size(5.dp)
-                            .then(
-                                if (isSelected) Modifier.border(1.dp, CreamBg, CircleShape)
-                                else Modifier
-                            )
-                            .background(it.color, CircleShape)
-                    )
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                events
+                    .sortedBy { it.ordinal }
+                    .forEach { type ->
+                        Box(
+                            Modifier
+                                .size(5.dp)
+                                .background(type.color, CircleShape)
+                        )
+                    }
             }
         }
     }

@@ -1,5 +1,8 @@
 package com.example.plantguide.ui.screens.home.components
 
+import android.os.Build
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,35 +14,36 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.plantguide.data.TaskRepository
+import com.example.plantguide.ui.screens.calendar.components.DeleteTaskDialog
 import com.example.plantguide.ui.screens.home.data.TodoTask
-import com.example.plantguide.ui.screens.home.data.TodoType
+import com.example.plantguide.ui.theme.EventType
 import com.example.plantguide.ui.theme.LoraFontFamily
 import com.example.plantguide.ui.theme.MutedText
 import com.example.plantguide.ui.theme.PoppinsFamily
 import com.example.plantguide.ui.theme.ScanGold
 import com.example.plantguide.ui.theme.ScanGoldButton
 import com.example.plantguide.ui.theme.TextDark
+import java.util.Locale
 
-
-private fun TodoType.timelineStyle(): Pair<String, Color> = when (this) {
-    TodoType.ACIL -> "ACİL" to Color(0xFFEF8A3C)
-    TodoType.HATIRLATMA -> "HATIRLATMA" to Color(0xFF3E9B5F)
-    TodoType.YAKLASAN -> "YAKLAŞAN" to Color(0xFFC9A93B)
-    TodoType.SULAMA -> "SULAMA" to Color(0xFF1976D2)
-    TodoType.GUBRE -> "GÜBRE" to Color(0xFFF57C00)
-    TodoType.BUDAMA -> "BUDAMA" to Color(0xFFC2185B)
-    else -> "BAKIM" to Color(0xFF388E3C)
-}
+private fun EventType.timelineStyle(): Pair<String, Color> =
+    shortLabel.uppercase(Locale.forLanguageTag("tr")) to color
 
 @Composable
 fun TodoTimeline(
@@ -67,6 +71,7 @@ private fun TodoTimelineItem(
     onToggle: () -> Unit
 ) {
     val (label, color) = task.type.timelineStyle()
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     Row(
         modifier = Modifier
@@ -106,11 +111,18 @@ private fun TodoTimelineItem(
                 }
         )
 
-        // Başlık + açıklama
+        // Başlık + açıklama (basılı tutunca silme)
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(start = 12.dp, end = 8.dp, top = 2.dp, bottom = 28.dp)
+                .padding(start = 4.dp, end = 8.dp, bottom = 20.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .combinedClickable(
+                    onClick = {},
+                    onLongClickLabel = "Görevi sil",
+                    onLongClick = { showDeleteDialog = true }
+                )
+                .padding(start = 8.dp, end = 8.dp, top = 2.dp, bottom = 8.dp)
         ) {
             Text(
                 text = task.title,
@@ -143,5 +155,17 @@ private fun TodoTimelineItem(
             )
             CheckCircle(done = task.isDone, onClick = onToggle)
         }
+    }
+
+    if (showDeleteDialog) {
+        DeleteTaskDialog(
+            title = task.title,
+            onConfirm = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    TaskRepository.delete(task.id.toLong())
+                }
+            },
+            onDismiss = { showDeleteDialog = false }
+        )
     }
 }

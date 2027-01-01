@@ -64,5 +64,8 @@ val red =Color(0xFFA9502F)
 enum class EventType(val color: Color, val label: String, val shortLabel: String) {
     EKIM(Color(0xFF5E8F4E), "Ekim Zamanı", "Ekim"),
     BAKIM(Color(0xFFE0A526), "Bakım Günü", "Bakım"),
-    HASAT(Color(0xFFA25DB5), "Hasat Zamanı", "Hasat")
+    HASAT(Color(0xFFA25DB5), "Hasat Zamanı", "Hasat"),
+    SULAMA(Color(0xFF009688), "Sulama Zamanı", "Sulama"),
+    GENEL(Color(0xFFE693B0), "Genel", "Genel");
+
 }

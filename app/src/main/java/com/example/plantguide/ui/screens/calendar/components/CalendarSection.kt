@@ -76,6 +76,8 @@ val EventType.tagBg: Color
         EventType.EKIM -> Color(0xFFD5E0C3)
         EventType.BAKIM -> Color(0xFFFBE3A8)
         EventType.HASAT -> Color(0xFFEBD3F2)
+        EventType.SULAMA -> Color(0xFFC5E8E4)
+        EventType.GENEL -> Color(0xFFF8D9E4)
     }
 
 val EventType.tagFg: Color
@@ -83,6 +85,8 @@ val EventType.tagFg: Color
         EventType.EKIM -> Color(0xFF26401F)
         EventType.BAKIM -> Color(0xFF5A3F05)
         EventType.HASAT -> Color(0xFF4F1F61)
+        EventType.SULAMA -> Color(0xFF00423B)
+        EventType.GENEL -> Color(0xFF6B1F3A)
     }
 
 val SubText = Color(0xFF5B634F)

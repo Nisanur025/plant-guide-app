@@ -67,7 +67,7 @@ import kotlin.math.roundToInt
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CalendarScreen(
-    onPlantCaringClick : () -> Unit = {}
+    onPlantCaringClick: () -> Unit = {}
 ) {
 
     var month by remember {
@@ -248,6 +248,7 @@ fun CalendarScreen(
                                         events
                                     ) {
                                         selected = it
+                                        month = YearMonth.from(it)
                                     }
 
                                     Spacer(Modifier.height(12.dp))
@@ -276,7 +277,8 @@ fun CalendarScreen(
                                     date = selected,
                                     dayTasks = dayTasks,
                                     today = today,
-                                    onToggle = onToggle
+                                    onToggle = onToggle,
+                                    onAddClick = { showAddTask = true }
                                 )
                             }
 
@@ -297,22 +299,25 @@ fun CalendarScreen(
                 }
             }
 
-            // GÖREV EKLE BUTONU
-            FloatingActionButton(
-                onClick = { showAddTask = true },
-                containerColor = Color(0xFF2F5D3A),
-                contentColor = Color.White,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .statusBarsPadding()
-                    .padding(top = 8.dp, end = 20.dp)
-                    .size(44.dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_plus),
-                    contentDescription = "Görev ekle",
-                    modifier = Modifier.size(22.dp)
-                )
+
+            // GÖREV EKLE BUTONU (sadece hafta modunda)
+            if (mode == CalendarMode.HAFTA) {
+                FloatingActionButton(
+                    onClick = { showAddTask = true },
+                    containerColor = Color(0xFF2F5D3A),
+                    contentColor = Color.White,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .statusBarsPadding()
+                        .padding(top = 8.dp, end = 20.dp)
+                        .size(44.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_plus),
+                        contentDescription = "Görev ekle",
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
             }
 
             if (showPicker) {
@@ -334,13 +339,16 @@ fun CalendarScreen(
                         onConfirm = { start ->
                             val end = start.plusDays(6)
                             // Seçilen hafta bugünü içeriyorsa bugünü, yoksa haftanın ilk gününü seç
-                            selected = if (!today.isBefore(start) && !today.isAfter(end)) today else start
+                            selected =
+                                if (!today.isBefore(start) && !today.isAfter(end)) today else start
                             month = YearMonth.from(selected)
                             showPicker = false
                         }
                     )
                 }
             }
+
+
 
             if (showAddTask) {
                 AddTaskSheet(
@@ -351,11 +359,13 @@ fun CalendarScreen(
                             EventType.EKIM -> "Ekim"
                             EventType.BAKIM -> "Bakım"
                             EventType.HASAT -> "Hasat"
+                            EventType.SULAMA -> "Sulama"
+                            EventType.GENEL -> "Genel"
                         }
                     },
                     onDismiss = { showAddTask = false },
-                    onSave = { title, date, type ->
-                        TaskRepository.add(title, date, type)
+                    onSave = { title, date, type, time ->
+                        TaskRepository.add(title, date, type, time)
                         selected = date
                         month = YearMonth.from(date)
                         showAddTask = false

@@ -164,6 +164,7 @@ fun HomeScreen(
                         onRetry = viewModel::load,
                         onSeeAll = onCalendarClick
                     )
+                    Spacer(Modifier.height(20.dp))
                 }
             }
         }
