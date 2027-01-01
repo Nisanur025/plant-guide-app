@@ -67,7 +67,7 @@ import kotlin.math.roundToInt
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CalendarScreen(
-    onPlantCaringClick: () -> Unit = {}
+    onNotesClick: () -> Unit = {}
 ) {
 
     var month by remember {
@@ -260,7 +260,7 @@ fun CalendarScreen(
                                     // BİTKİ BAKIM NOTLARI KARTI
                                     PlantNotesCard(
                                         onClick = {
-                                            onPlantCaringClick()
+                                            onNotesClick()
                                         }
                                     )
 

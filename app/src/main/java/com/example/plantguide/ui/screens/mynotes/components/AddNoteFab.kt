@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,8 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -33,9 +30,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,13 +59,13 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddNoteFab(
+    modifier: Modifier = Modifier,
     onSaveNote: (PlantNote) -> Unit,
     nextNoteId: Int,
-    onFabClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onFabClick: () -> Unit = {}
 ) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -81,17 +76,11 @@ fun AddNoteFab(
     )
 
     var showBottomSheet by rememberSaveable { mutableStateOf(false) }
-    var showDatePicker by rememberSaveable { mutableStateOf(false) }
 
     var title by rememberSaveable { mutableStateOf("") }
     var noteText by rememberSaveable { mutableStateOf("") }
     var relatedPlant by rememberSaveable { mutableStateOf("") }
     var selectedType by rememberSaveable { mutableStateOf(NoteType.WATERING) }
-    var selectedDateMillis by rememberSaveable { mutableStateOf<Long?>(null) }
-
-    val formattedDate = remember(selectedDateMillis) {
-        selectedDateMillis?.let { formatDateMillis(it) } ?: "Tarih seç"
-    }
 
     val titleRequester = remember { BringIntoViewRequester() }
     val noteRequester = remember { BringIntoViewRequester() }
@@ -202,18 +191,12 @@ fun AddNoteFab(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                OptionalDateField(
-                    dateText = formattedDate,
-                    onClick = { showDatePicker = true },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
                 Button(
                     onClick = {
                         val cleanTitle = title.trim().ifEmpty { "Başlıksız Not" }
                         val cleanContent = noteText.trim()
                         val cleanPlant = relatedPlant.trim().ifEmpty { "Genel Bitki" }
-                        val dateLabel = selectedDateMillis?.let { formatDateMillis(it) } ?: "Bugün"
+                        val dateLabel = formatDateMillis(System.currentTimeMillis())
 
                         val newNote = PlantNote(
                             id = nextNoteId,
@@ -230,7 +213,6 @@ fun AddNoteFab(
                         noteText = ""
                         relatedPlant = ""
                         selectedType = NoteType.WATERING
-                        selectedDateMillis = null
                         showBottomSheet = false
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
@@ -246,36 +228,8 @@ fun AddNoteFab(
             }
         }
     }
-
-    if (showDatePicker) {
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = selectedDateMillis
-        )
-
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        selectedDateMillis = datePickerState.selectedDateMillis
-                        showDatePicker = false
-                    }
-                ) {
-                    Text("Tamam", color = DarkGreen)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) {
-                    Text("İptal", color = DarkGreen)
-                }
-            }
-        ) {
-            DatePicker(state = datePickerState)
-        }
-    }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CategorySelector(
     selected: NoteType,
@@ -335,74 +289,9 @@ private fun CategorySelector(
     }
 }
 
-@Composable
-private fun OptionalDateField(
-    dateText: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    label: String = "Tarih (İsteğe Bağlı)"
-) {
-    Column(modifier = modifier) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(start = 4.dp)
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_calendar),
-                contentDescription = null,
-                tint = DarkGreen,
-                modifier = Modifier.size(18.dp)
-            )
-            Text(
-                text = label,
-                fontSize = 14.sp,
-                fontFamily = LoraFontFamily,
-                color = Color(0xFF5A5A55)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Surface(
-            shape = CircleShape,
-            color = Color(0xFFFAF6EE),
-            border = BorderStroke(1.dp, Color(0xFFE3DDD0)),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp)
-                .clip(CircleShape)
-                .clickable(onClick = onClick)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 18.dp)
-            ) {
-                Text(
-                    text = dateText,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFF4A4A46),
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 12.dp)
-                )
-                Icon(
-                    painter = painterResource(R.drawable.ic_chevron_down),
-                    contentDescription = "Tarih seç",
-                    tint = Color(0xFF4A4A46),
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
-    }
-}
-
 private fun formatDateMillis(millis: Long): String {
     val formatter = SimpleDateFormat("dd.MM.yyyy", Locale("tr", "TR")).apply {
-        timeZone = TimeZone.getTimeZone("UTC")
+        timeZone = TimeZone.getDefault()
     }
     return formatter.format(Date(millis))
 }

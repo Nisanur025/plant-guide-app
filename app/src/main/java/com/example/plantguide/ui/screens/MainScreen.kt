@@ -266,10 +266,10 @@ fun MainScreen() {
                 composable(Screen.CalendarScreen.route) {
                     Box(screenModifier) {
                         CalendarScreen(
-                            onPlantCaringClick = {
+                            onNotesClick = {
                                 navigateToTab(
                                     navController,
-                                    Screen.MyPlantsScreen.route
+                                    Screen.MyNotesScreen.route
                                 )
                             }
                         )

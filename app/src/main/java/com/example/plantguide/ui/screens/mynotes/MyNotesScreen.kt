@@ -1,5 +1,6 @@
 package com.example.plantguide.ui.screens.mynotes
 
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -11,10 +12,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -23,15 +23,16 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.plantguide.NotesViewModel
 import com.example.plantguide.R
-import com.example.plantguide.data.FakeNotes
-import com.example.plantguide.data.PlantNote
 import com.example.plantguide.ui.components.BotanicalDecoration
 import com.example.plantguide.ui.components.CustomTopBar
 import com.example.plantguide.ui.components.WaveBg
@@ -46,11 +47,20 @@ import com.example.plantguide.ui.theme.DarkGreen
 fun MyNotesScreen(
     onBack: () -> Unit = {},
     onNoteClick: (Int) -> Unit = {},
-    openNoteBottomSheet: () -> Unit = {}
+    openNoteBottomSheet: () -> Unit = {},
+    viewModel: NotesViewModel = viewModel()
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    val notes = remember {
-        mutableStateListOf<PlantNote>().apply { addAll(FakeNotes) }
+    val notes = viewModel.notes
+    val context = LocalContext.current
+
+    LaunchedEffect(Unit) { viewModel.load() }
+
+    LaunchedEffect(viewModel.error) {
+        if (viewModel.error.isNotEmpty()) {
+            Toast.makeText(context, viewModel.error, Toast.LENGTH_SHORT).show()
+            viewModel.clearError()
+        }
     }
 
     val filteredNotes = notes.filter { note ->
@@ -68,14 +78,9 @@ fun MyNotesScreen(
         NoteDetailScreen(
             note = selectedNote,
             onBack = { selectedNoteId = null },
-            onUpdateNote = { updatedNote ->
-                val index = notes.indexOfFirst { it.id == updatedNote.id }
-                if (index != -1) {
-                    notes[index] = updatedNote
-                }
-            },
-            onDeleteNote = { deletedId ->
-                notes.removeAll { it.id == deletedId }
+            onUpdateNote = viewModel::update,
+            onDeleteNote = { id ->
+                viewModel.delete(id)
                 selectedNoteId = null
             }
         )
@@ -147,7 +152,7 @@ fun MyNotesScreen(
 
             AddNoteFab(
                 nextNoteId = (notes.maxOfOrNull { it.id } ?: 0) + 1,
-                onSaveNote = { newNote -> notes.add(0, newNote) },
+                onSaveNote = viewModel::add,
                 onFabClick = openNoteBottomSheet,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
