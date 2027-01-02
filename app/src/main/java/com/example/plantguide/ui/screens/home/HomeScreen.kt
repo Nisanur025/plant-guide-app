@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
@@ -34,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -57,8 +55,13 @@ import com.example.plantguide.ui.theme.PlantGuideTheme
 import kotlin.collections.listOf
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.LaunchedEffect
+import com.example.plantguide.NotesViewModel
+import com.example.plantguide.ui.screens.home.components.formatLastRecord
+import com.example.plantguide.ui.screens.plantingcalendar.PlantingCalendarViewModel
 import com.example.plantguide.ui.theme.MutedText
-
+import java.util.Locale
+import java.util.Calendar
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HomeScreen(
@@ -68,7 +71,6 @@ fun HomeScreen(
     onWeatherClick: () -> Unit = {},
     onPlantingCalendarClick: () -> Unit = {},
     onJournalClick: () -> Unit = {},
-    onGardenDetailClick: () -> Unit = {},
     onCalendarClick: () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
@@ -77,7 +79,25 @@ fun HomeScreen(
 
     var isSheetOpen by remember {mutableStateOf(false)}
 
+    val plantingCalendarViewModel : PlantingCalendarViewModel = viewModel()
+    val plantingState by plantingCalendarViewModel.uiState.collectAsStateWithLifecycle()
+    val currentMonthName = Calendar.getInstance()
+        .getDisplayName(Calendar.MONTH, Calendar.LONG, Locale("tr", "TR"))
+        .orEmpty()
 
+    val currentMonthNumber = Calendar.getInstance().get(Calendar.MONTH) + 1
+
+    val plantingSubtitle =
+        if (plantingState.isLoading || plantingState.errorMessage != null) {
+            currentMonthName
+        } else {
+            val count = plantingState.plants.count { currentMonthNumber in it.activeMonths }
+            "$currentMonthName · $count öneri"
+        }
+
+    val notesViewModel : NotesViewModel = viewModel()
+    LaunchedEffect(Unit) {notesViewModel.load() }
+    val journalSubtitle = formatLastRecord(notesViewModel.notes.map { it.date })
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -144,8 +164,8 @@ fun HomeScreen(
                         healthLabel = "Çok İyi",
                         balancedPlants = 9,
                         needCareCount = 3,
-                        plantingSubtitle = "Aralık · 2 öneri",
-                        journalSubtitle = "Son kayıt: Dün",
+                        plantingSubtitle =plantingSubtitle,
+                        journalSubtitle = journalSubtitle,
                         onHealthClick = {isSheetOpen = true},
                         onPlantingCalendarClick = onPlantingCalendarClick,
                         onJournalClick = onJournalClick,

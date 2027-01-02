@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
@@ -69,6 +70,7 @@ import com.example.plantguide.ui.screens.photoanalysis.PhotoAnalysisDetailScreen
 import com.example.plantguide.ui.screens.plantdetail.PlantDetailScreen
 import com.example.plantguide.ui.screens.plantdetail.components.CameraScreen
 import com.example.plantguide.ui.screens.plantingcalendar.PlantingCalendar
+import com.example.plantguide.ui.screens.plantingcalendar.PlantingCalendarViewModel
 import com.example.plantguide.ui.screens.profile.ProfileScreen
 import com.example.plantguide.ui.screens.register.RegisterScreen
 import com.example.plantguide.ui.screens.settings.SettingsScreen
@@ -134,12 +136,14 @@ fun MainScreen() {
     val isRegisterRoute = currentRoute == Screen.RegisterScreen.route
     val isNotificationRoute = currentRoute == Screen.NotificationScreen.route
     val isSettingRoute = currentRoute == Screen.SettingsScreen.route
+    val isPlantingCalendarRoute = currentRoute == Screen.PlantingCalendar.route
     val hideBottomBar = isSplashRoute ||
             isOnBoardingRoute ||
             isLoginRoute ||
             isRegisterRoute ||
             isNotificationRoute ||
             isForgotPasswordRoute ||
+            isPlantingCalendarRoute ||
             isCameraRoute ||
             isSettingRoute ||
             isDetailProcessing ||
@@ -440,8 +444,15 @@ fun MainScreen() {
                     }
                 }
                 composable(Screen.PlantingCalendar.route) {
+                    val plantingViewModel: PlantingCalendarViewModel = viewModel()
+                    val plantingUiState by plantingViewModel.uiState.collectAsStateWithLifecycle()
+
                     Box(screenModifier) {
-                        PlantingCalendar(onBack = dropUnlessResumed { navController.popBackStack() })
+                        PlantingCalendar(
+                            uiState = plantingUiState,
+                            onRetry = plantingViewModel::load,
+                            onBack = dropUnlessResumed { navController.popBackStack() }
+                        )
                     }
                 }
                 composable(Screen.SplashScreen.route) {

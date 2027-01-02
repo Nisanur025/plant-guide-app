@@ -38,9 +38,10 @@ import com.example.plantguide.ui.theme.SoftGreen
 fun PlantingMonthsCard(
     modifier: Modifier = Modifier,
     plantName: String = "Ispanak",
-    status: String = "Devam Ediyor",
+    plantingMethod: String = "Tohum",
     dotColor: Color = ScanGold,
-    activeMonths: List<Int> = listOf(1, 2, 3, 10, 11, 12)
+    activeMonths: List<Int> = listOf(1, 2, 3, 10, 11, 12),
+    seedLeadWeeks: Int? = null,
 ) {
     Surface(
         modifier = modifier
@@ -80,49 +81,27 @@ fun PlantingMonthsCard(
                     overflow = TextOverflow.Ellipsis
                 )
 
-                val isLastMonth = status.equals("Son Ay", ignoreCase = true)
-                val chipBgColor = if (isLastMonth) Color(0xFFF6D6D2) else SoftGreen
-                val chipTextColor = if (isLastMonth) Color(0xFF9E2A2B) else DarkGreen
-
-                ChipContinueAndLast(
-                    status = status,
-                    bgColor = chipBgColor,
-                    textColor = chipTextColor
-                )
+                if (plantingMethod.isNotBlank()) {
+                    PlantingMethodChip(method = plantingMethod)
+                }
             }
 
             MonthCardSmall(
                 activeMonths = activeMonths
             )
+            if (seedLeadWeeks != null) {
+                Text(
+                    text = "Tohumdan yetiştirecekseniz fide dikiminden yaklaşık $seedLeadWeeks hafta önce tohum ekin.",
+                    fontFamily = PoppinsFamily,
+                    fontSize = 11.sp,
+                    color = DarkGreen,
+                    modifier = Modifier.padding(horizontal = 14.dp)
+                )
+            }
         }
     }
 }
 
-// Etiket
-@Composable
-fun ChipContinueAndLast(
-    status: String,
-    bgColor: Color = SoftGreen,
-    textColor: Color = DarkGreen,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier.wrapContentWidth(),
-        shape = RoundedCornerShape(50),
-        color = bgColor
-    ) {
-        Text(
-            text = status,
-            fontFamily = PoppinsFamily,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            softWrap = false,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            color = textColor
-        )
-    }
-}
 
 // Küçük aylar
 @Composable
@@ -170,7 +149,28 @@ fun MonthCardSmall(
         }
     }
 }
-
+@Composable
+fun PlantingMethodChip(
+    method: String,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.wrapContentWidth(),
+        shape = RoundedCornerShape(50),
+        color = SoftGreen
+    ) {
+        Text(
+            text = method,
+            fontFamily = PoppinsFamily,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            color = DarkGreen
+        )
+    }
+}
 @Composable
 @Preview(showBackground = true)
 fun PlantingMonthsPreview() {
